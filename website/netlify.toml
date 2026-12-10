@@ -1,0 +1,9 @@
+# Website MAE Beauté. In Netlify: Base directory = website
+[build]
+  publish = "."
+  command = ""
+
+[[headers]]
+  for = "/media/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"

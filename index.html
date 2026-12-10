@@ -238,6 +238,20 @@ a.btn{text-decoration:none}
 .privbtn[aria-checked="true"] .pl{color:var(--ink)}
 body.priv .meter i{display:none}
 
+/* Online agenda */
+.newreq{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.hasnew{position:relative}
+.hasnew::after{content:"";position:absolute;top:6px;right:calc(50% - 18px);width:9px;height:9px;border-radius:50%;background:var(--no);box-shadow:0 0 0 2px var(--surface)}
+.tab.hasnew::after{top:4px;right:6px}
+.tj{display:grid;gap:0}
+.tjrow{display:grid;gap:8px;padding:12px 0;border-top:1px solid var(--line)}
+.tjrow.wk{border-top:2px solid var(--gold)}
+.tjd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px}
+.tjs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.tjb{border:1px solid var(--line);border-radius:10px;padding:9px 0;font-size:13.5px;font-variant-numeric:tabular-nums;background:var(--bg);text-align:center}
+.tjb[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.tjb.busy{background:var(--gold-soft);color:var(--muted);text-decoration:line-through;border-color:transparent}
+
 /* Niet inzoomen: geen zoom bij dubbeltik of bij typen in een veld */
 html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 input,select,textarea{font-size:16px}
@@ -355,6 +369,7 @@ function clients(){
 /* ---------- render ---------- */
 function render(){
   document.querySelectorAll("[data-v]").forEach(b=>b.setAttribute("aria-current",b.dataset.v===view?"page":"false"));
+  {const n=AV.filter(a=>a.status==="nieuw").length;document.querySelectorAll('[data-v="overzicht"]').forEach(b=>b.classList.toggle("hasnew",n>0));if(navigator.setAppBadge){try{n?navigator.setAppBadge(n):navigator.clearAppBadge()}catch(e){}}}
   const main=document.getElementById("main");
   if(!db){main.innerHTML=`<div class="view"><p class="empty">Je administratie wordt geladen…</p></div>`;return}
   if(!ready.tx){main.innerHTML=`<div class="view"><p class="empty">Je administratie wordt geladen…</p></div>`;return}
@@ -364,7 +379,7 @@ function render(){
 
 function vOverzicht(){
   const inc=income(),out=expenses();const bonInc=B.filter(b=>b.amount>0).map(b=>({date:b.sold||"",amount:b.amount}));const bonTot=bonInc.reduce((a,b)=>a+b.amount,0);const omzetBeh=inc.reduce((a,t)=>a+(t.amount||0),0),omzet=omzetBeh+bonTot,uit=out.reduce((a,t)=>a+(t.amount||0),0);
-  if(!inc.length&&!out.length)return `<div><h1 class="h1">Overzicht</h1></div>${vAankomend()}${vHerinner()}<div class="card"><h2>Nog niets geregistreerd</h2><p class="note" style="margin-top:6px">Tik op de plusknop om je eerste behandeling of uitgave toe te voegen. Zie je hier niets terwijl er wel gegevens zijn? Dan staat je e-mailadres nog niet op de toegangslijst.</p><p class="note" style="margin-top:10px"><button class="link" id="logout">Uitloggen</button></p></div>`;
+  if(!inc.length&&!out.length)return `<div><h1 class="h1">Overzicht</h1></div>${vOnline()}${vAankomend()}${vHerinner()}<div class="card"><h2>Nog niets geregistreerd</h2><p class="note" style="margin-top:6px">Tik op de plusknop om je eerste behandeling of uitgave toe te voegen. Zie je hier niets terwijl er wel gegevens zijn? Dan staat je e-mailadres nog niet op de toegangslijst.</p><p class="note" style="margin-top:10px"><button class="link" id="logout">Uitloggen</button></p></div>`;
   const now=new Date(),ym=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
   const thisM=ym(now),prevD=new Date(now.getFullYear(),now.getMonth()-1,1),prevM=ym(prevD);
   const sumM=m=>[...inc,...bonInc].filter(t=>(t.date||"").slice(0,7)===m).reduce((a,t)=>a+(t.amount||0),0);
@@ -385,7 +400,7 @@ function vOverzicht(){
   const rk=(arr,f)=>arr.slice(0,5).map((c,i)=>`<button class="rank" data-client="${c.key}"><i>${i+1}</i><span>${esc(c.name)}</span><b>${f(c)}</b></button>`).join("");
   return `<div><h1 class="h1">Overzicht</h1><p class="sub">${cap(fML.format(now))}</p></div>
   <div class="hero"><span class="k">Winst tot nu toe</span><b class="num">${eur(omzet-uit)}</b><div class="row"><span>Omzet ${eur(omzet)}${tipTot||bonTot?` (waarvan ${[tipTot?eur(tipTot)+" fooi":"",bonTot?eur(bonTot)+" cadeaubonnen":""].filter(Boolean).join(" en ")})`:""}</span><span>Uitgaven ${eur(uit)}</span></div></div>
-  ${vAankomend()}${vHerinner()}
+  ${vOnline()}${vAankomend()}${vHerinner()}
   ${vTerug()}
   <div class="tiles">
     <div class="tile"><span>Omzet ${fM.format(now).replace(".","")}</span><b class="num">${eur(cm)}</b>${diff!==null?`<em class="${diff>=0?"up":"down"}">${diff>=0?"+":""}${diff}% t.o.v. vorige maand</em>`:"<em> </em>"}</div>
@@ -555,6 +570,9 @@ function bind(){
   document.querySelectorAll("[data-apptclient]").forEach(b=>b.onclick=()=>{const k=slug(b.dataset.apptclient);if(clients().some(x=>x.key===k))openClient(k);else toast(b.dataset.apptclient+" is een nieuwe klant, er zijn nog geen behandelingen.")});
   const qn=document.getElementById("quoteNew");if(qn)qn.onclick=()=>openQuote();
   document.querySelectorAll("[data-quoteappt]").forEach(b=>b.onclick=()=>{const a=A.find(x=>x.id===b.dataset.quoteappt);if(a)openQuote({client:a.client,date:a.date||"",time:a.time||"",items:[...(a.items||[])],...(a.price!=null&&a.price!==""?{amount:a.price}:{})})});
+  const ot=document.getElementById("openTijden");if(ot)ot.onclick=()=>openTijden();
+  document.querySelectorAll("[data-avok]").forEach(b=>b.onclick=()=>openAanvraag(b.dataset.avok,"ok"));
+  document.querySelectorAll("[data-avno]").forEach(b=>b.onclick=()=>openAanvraag(b.dataset.avno,"no"));
   const aa=document.getElementById("addAppt");if(aa)aa.onclick=()=>openAppt();
   document.querySelectorAll("[data-pay]").forEach(b=>b.onclick=()=>{const a=A.find(x=>x.id===b.dataset.pay);if(a)openTx(null,{kind:"in",client:a.client,date:a.date<=today()?a.date:today(),desc:a.desc||"",items:a.items||[],fromAppt:a.id})});
   document.querySelectorAll("[data-delappt]").forEach(b=>b.onclick=async()=>{const a=A.find(x=>x.id===b.dataset.delappt);try{await db.collection("afspraken").doc(b.dataset.delappt).delete();toast("Afspraak"+(a?" met "+a.client:"")+" verwijderd")}catch(e){toast("Verwijderen lukte niet. Probeer het opnieuw.")}});
@@ -886,6 +904,89 @@ function openAppt(){
   draw();
 }
 
+/* ---------- online boeken via de website ---------- */
+let TJ=new Set(),AV=[];
+const WSLOTS=["09:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00","17:00","18:00","19:00","20:00"];
+const WDAYS=35;
+const isoD=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const fLong=new Intl.DateTimeFormat("nl-NL",{weekday:"long",day:"numeric",month:"long"});
+function wDays(){const out=[],t=new Date();t.setHours(0,0,0,0);for(let i=1;i<=WDAYS;i++){const d=new Date(t);d.setDate(t.getDate()+i);out.push(isoD(d))}return out}
+const itemsDesc=items=>priceFor(items||[],"").lines.length?priceFor(items||[],"").lines.map(l=>l[0].replace(/^(Combi|Extra) /,"")).join(" + "):"Behandeling";
+function slotBusy(d,t){
+  const a=AV.find(x=>x.status==="nieuw"&&x.date===d&&x.time===t);if(a)return {kind:"nieuw",name:a.name};
+  const f=A.find(x=>x.date===d&&x.time===t);if(f)return {kind:"afspraak",name:f.client};
+  return null;
+}
+function vOnline(){
+  const srt=(a,b)=>((a.date||"")+(a.time||"")).localeCompare((b.date||"")+(b.time||""));
+  const nw=AV.filter(a=>a.status==="nieuw").sort(srt);
+  const free=wDays().reduce((n,d)=>n+WSLOTS.filter(t=>TJ.has(d+" "+t)&&!slotBusy(d,t)).length,0);
+  const row=a=>{const d=pd(a.date),pr=priceFor(a.items||[],a.date).total;return `<div class="appt"><div class="when"><small>${fDow.format(d)}</small><b>${d.getDate()}</b></div>
+    <div style="min-width:0;display:grid;gap:2px"><strong>${esc(a.name)}</strong><span class="note">${esc(a.time)} · ${esc(itemsDesc(a.items))}${pr?" · "+eur(pr):""}</span>${a.note?`<span class="note" style="font-style:italic">“${esc(a.note)}”</span>`:""}</div>
+    <div class="actions" style="justify-content:flex-end"><button class="mini" data-avno="${a.id}">Afwijzen</button><button class="mini dark" data-avok="${a.id}">Goedkeuren</button></div></div>`};
+  return `<div class="card${nw.length?" newreq":""}"><div class="hd"><h2>Online agenda${nw.length?` <span class="chip no" style="vertical-align:2px">${nw.length} nieuw</span>`:""}</h2><button class="link" id="openTijden">Tijden</button></div>
+    ${nw.length?nw.map(row).join(""):`<p class="note">${free?`Er ${free===1?"staat 1 tijd":"staan "+free+" tijden"} open op je website. Aanvragen verschijnen hier.`:`Er staan nog geen tijden open op je website. Tik op <b>Tijden open zetten</b>.`}</p>`}
+  </div>`;
+}
+function openTijden(){
+  if(!db)return;
+  function draw(){
+    const ds=wDays();
+    openSheet(`<div class="sh"><h3 id="sheetTitle">Tijden open zetten</h3>${xBtn}</div>
+      <p class="note" style="margin-top:-8px">Tik een tijd aan om hem open (donker) of dicht te zetten. Alleen open tijden kunnen klanten op je website kiezen. Tijden met een afspraak of aanvraag zijn bezet.</p>
+      <div class="tj">${ds.map(d=>{const dt=pd(d);const n=WSLOTS.filter(t=>TJ.has(d+" "+t)).length;
+        return `<div class="tjrow${dt.getDay()===1?" wk":""}"><div class="tjd"><b>${cap(fDow.format(dt))} ${dt.getDate()} ${fM.format(dt)}</b>${n?`<button class="link" data-tjclr="${d}">dicht</button>`:""}</div><div class="tjs">${WSLOTS.map(t=>{const b=slotBusy(d,t);
+          if(b)return `<span class="tjb busy" title="${esc(b.name)}">${t}</span>`;
+          return `<button class="tjb" data-tj="${d} ${t}" aria-pressed="${TJ.has(d+" "+t)}">${t}</button>`}).join("")}</div></div>`}).join("")}</div>
+      <div class="actions" style="margin-top:12px"><button class="btn" id="tj-done">Klaar</button></div>`);
+    sheet.querySelectorAll("[data-tj]").forEach(b=>b.onclick=async()=>{const id=b.dataset.tj,on=TJ.has(id);const [d,t]=id.split(" ");
+      on?TJ.delete(id):TJ.add(id);b.setAttribute("aria-pressed",!on);
+      try{on?await db.collection("tijden").doc(id).delete():await db.collection("tijden").doc(id).set({date:d,time:t})}
+      catch(e){on?TJ.add(id):TJ.delete(id);b.setAttribute("aria-pressed",on);toast("Opslaan lukte niet. Probeer het opnieuw.")}});
+    sheet.querySelectorAll("[data-tjclr]").forEach(b=>b.onclick=async()=>{const d=b.dataset.tjclr;const ids=WSLOTS.map(t=>d+" "+t).filter(id=>TJ.has(id));
+      ids.forEach(id=>TJ.delete(id));const y=sheet.scrollTop;draw();sheet.scrollTop=y;
+      try{for(const id of ids)await db.collection("tijden").doc(id).delete()}catch(e){toast("Niet alles is dichtgezet. Probeer het opnieuw.")}});
+    document.getElementById("tj-done").onclick=closeSheet;
+  }
+  draw();
+}
+function openAanvraag(id,mode){
+  const a=AV.find(x=>x.id===id);if(!a)return;
+  const first=String(a.name||"").trim().split(/\s+/)[0]||"";
+  const when=fLong.format(pd(a.date))+" om "+a.time,desc=itemsDesc(a.items);
+  let adres=LS("mae-adres")||"";
+  const okText=()=>[`Hoi ${first}!`,"",`Je afspraak bij MAE Beauté staat vast 😊`,"",`📅 ${cap(when)}`,`✨ ${desc}`,...(adres?[`📍 ${adres}`]:[]),"","Lukt het toch niet? Laat het me dan even weten.","","Lieve groetjes,","Eveline"].join("\n");
+  const noText=()=>[`Hoi ${first},`,"",`Bedankt voor je aanvraag voor ${when}. Helaas lukt dat moment niet.`,"","Kies gerust een ander moment op de website, of stuur me een berichtje.","","Lieve groetjes,","Eveline"].join("\n");
+  let text=mode==="ok"?okText():noText();
+  const num=waNum(a.phone);
+  const pr=priceFor(a.items||[],a.date).total;
+  openSheet(`<div class="sh"><h3 id="sheetTitle">${mode==="ok"?"Goedkeuren":"Afwijzen"}</h3>${xBtn}</div>
+    <p class="note" style="margin-top:-8px">${esc(a.name)} · ${esc(a.phone||"")}<br>${esc(cap(when))} · ${esc(desc)}${pr?" · "+eurRaw(pr):""}${a.note?`<br>“${esc(a.note)}”`:""}</p>
+    ${mode==="ok"?`<label class="f"><span>Adres in het bericht (wordt onthouden)</span><input id="av-adres" autocomplete="street-address" placeholder="Straat en huisnummer, Rijswijk" value="${esc(adres)}"></label>`:""}
+    <label class="f"><span>WhatsApp-bericht</span><textarea id="av-text" rows="10">${esc(text)}</textarea></label>
+    <p class="err" id="av-err" hidden></p>
+    <div class="actions"><a class="btn" id="av-wa" href="https://wa.me/${num}?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">${mode==="ok"?"Goedkeuren + WhatsApp":"Afwijzen + WhatsApp"}</a><button class="btn ghost" id="av-only">${mode==="ok"?"Alleen goedkeuren":"Alleen afwijzen"}</button></div>`);
+  const ta=document.getElementById("av-text"),wa=document.getElementById("av-wa"),ad=document.getElementById("av-adres");
+  const upd=()=>{wa.href="https://wa.me/"+num+"?text="+encodeURIComponent(text)};
+  let edited=false;ta.addEventListener("input",()=>{text=ta.value;edited=true;upd()});
+  if(ad)ad.addEventListener("input",()=>{adres=ad.value.trim();LS("mae-adres",adres||null);if(!edited){text=okText();ta.value=text;upd()}});
+  let busy=false;
+  async function decide(){
+    if(busy)return false;busy=true;
+    try{
+      if(mode==="ok"){
+        if(A.some(x=>x.date===a.date&&x.time===a.time)&&!confirm("Er staat al een afspraak op dit moment. Toch goedkeuren?")){busy=false;return false}
+        await db.collection("afspraken").add({client:String(a.name).trim(),date:a.date,time:a.time,items:a.items||[],desc,created:new Date().toISOString(),web:a.id,...(a.note?{note:a.note}:{})});
+        const k=slug(a.name);if(a.phone&&!(K[k]&&K[k].phone))await db.collection("klanten").doc(k).set({...(K[k]||{}),name:(K[k]&&K[k].name)||String(a.name).trim(),phone:a.phone});
+      }
+      await db.collection("aanvragen").doc(a.id).update({status:mode==="ok"?"ok":"no",decided:today()});
+      closeSheet();toast(mode==="ok"?`Afspraak met ${first||a.name} staat in je agenda`:"Aanvraag afgewezen. De tijd staat weer open.");return true;
+    }catch(e){busy=false;const er=document.getElementById("av-err");if(er){er.textContent="Opslaan lukte niet. Probeer het opnieuw.";er.hidden=false}return false}
+  }
+  wa.addEventListener("click",()=>{decide()});
+  document.getElementById("av-only").onclick=()=>decide();
+}
+
 /* ---------- cadeaubonnen ---------- */
 function genCode(){let c;do{c="MAE-"+String(Math.floor(1000+Math.random()*9000))}while(B.some(b=>normCode(b.code)===c));return c}
 function newBon(){
@@ -1078,6 +1179,8 @@ async function start(){
     db.collection("tx").onSnapshot(s=>{T=s.docs.map(d=>({id:d.id,...d.data()}));ready.tx=true;render()});
     db.collection("klanten").onSnapshot(s=>{K={};s.docs.forEach(d=>K[d.id]=d.data());ready.kl=true;render()});
     db.collection("afspraken").onSnapshot(s=>{A=s.docs.map(d=>({id:d.id,...d.data()}));ready.afs=true;render()});
+    db.collection("tijden").onSnapshot(s=>{TJ=new Set(s.docs.map(d=>d.id));render()});
+    db.collection("aanvragen").onSnapshot(s=>{AV=s.docs.map(d=>({id:d.id,...d.data()}));render()});
     db.collection("bonnen").onSnapshot(s=>{B=s.docs.map(d=>({id:d.id,...d.data()}));ready.bon=true;render()});
     const refresh=()=>{if(document.visibilityState==="visible")db.load().catch(e=>{if(e.code==="login")showLogin("Je bent uitgelogd. Log opnieuw in.")})};
     document.addEventListener("visibilitychange",refresh);setInterval(refresh,60000);
