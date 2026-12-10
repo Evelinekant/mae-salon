@@ -237,6 +237,10 @@ a.btn{text-decoration:none}
 .privbtn[aria-checked="true"] .sw i{transform:translateX(18px)}
 .privbtn[aria-checked="true"] .pl{color:var(--ink)}
 body.priv .meter i{display:none}
+
+/* Niet inzoomen: geen zoom bij dubbeltik of bij typen in een veld */
+html{touch-action:manipulation;-webkit-text-size-adjust:100%}
+input,select,textarea{font-size:16px}
 </style>
 </head>
 <body>
