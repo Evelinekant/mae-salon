@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>MAE Salon</title>
 <meta name="theme-color" content="#3A2A20">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1087,6 +1087,11 @@ async function start(){
 render();start();
 
 (()=>{const b=document.getElementById("privBtn");if(!b)return;const set=()=>{b.setAttribute("aria-checked",PRIV?"true":"false");b.querySelector(".pl").textContent=PRIV?"Verborgen":"Bedragen";document.body.classList.toggle("priv",PRIV)};set();b.addEventListener("click",()=>{PRIV=!PRIV;try{localStorage.setItem("mae-priv",PRIV?"1":"0")}catch(e){}set();try{render()}catch(e){}})})();
+
+/* Niet inzoomen met twee vingers of dubbeltik (iPhone) */
+(()=>{["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.addEventListener("touchmove",e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
+let last=0;document.addEventListener("touchend",e=>{const n=Date.now();if(n-last<300&&!e.target.closest("input,textarea,select"))e.preventDefault();last=n},{passive:false});})();
 </script>
 
 </body>
