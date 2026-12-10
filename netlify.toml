@@ -1,0 +1,8 @@
+# Netlify: geen build nodig, de app staat direct in de hoofdmap.
+[build]
+  publish = "."
+
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-cache"
