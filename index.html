@@ -238,6 +238,12 @@ a.btn{text-decoration:none}
 .privbtn[aria-checked="true"] .pl{color:var(--ink)}
 body.priv .meter i{display:none}
 
+/* Ruimte onderin voor de "Powered by Netlify"-knop, zodat die niet over het menu valt */
+@media (max-width:760px){
+  .bnav{padding-bottom:calc(58px + env(safe-area-inset-bottom,0px))!important}
+  main{padding-bottom:calc(156px + env(safe-area-inset-bottom,0px))!important}
+  .toast{bottom:calc(156px + env(safe-area-inset-bottom,0px))}
+}
 /* Online agenda */
 .newreq{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
 .hasnew{position:relative}
