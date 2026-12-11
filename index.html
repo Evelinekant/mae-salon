@@ -63,7 +63,7 @@ p{margin:0}
 @media (max-width:760px){.top .tabs,.top .newbtn{display:none}}
 
 /* bottom nav (mobile) */
-.bnav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);display:none;grid-template-columns:repeat(6,1fr);padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);display:none;grid-template-columns:repeat(7,1fr);padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
 .bnav button{display:grid;justify-items:center;gap:2px;font-size:11px;color:var(--muted);padding:6px 0;min-height:48px}
 .bnav button[aria-current="page"]{color:var(--ink);font-weight:600}
 .bnav svg{width:22px;height:22px}
@@ -271,6 +271,7 @@ input,select,textarea{font-size:16px}
   <div class="brand"><b>MAE</b><span>Salon-administratie</span></div>
   <nav class="tabs" aria-label="Onderdelen">
     <button class="tab" data-v="overzicht">Overzicht</button>
+    <button class="tab" data-v="agenda">Agenda</button>
     <button class="tab" data-v="klanten">Klanten</button>
     <button class="tab" data-v="bonnen">Cadeaubonnen</button>
     <button class="tab" data-v="uitgaven">Uitgaven</button>
@@ -284,6 +285,7 @@ input,select,textarea{font-size:16px}
 
 <nav class="bnav" aria-label="Onderdelen">
   <button data-v="overzicht"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Overzicht</button>
+  <button data-v="agenda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Agenda</button>
   <button data-v="klanten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.6.8 2.6 2.6 3 5.2"/></svg>Klanten</button>
   <button class="plus" id="newBot" aria-label="Nieuwe behandeling of uitgave"><span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></button>
   <button data-v="bonnen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M3 12h18M12 8v13M12 8c-1.5-3-5-4-5.5-2S9 8 12 8zM12 8c1.5-3 5-4 5.5-2S15 8 12 8z"/></svg>Bonnen</button>
@@ -349,7 +351,7 @@ const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 let db=null,ready={tx:false,kl:false,bon:false,afs:false},T=[],K={},B=[],A=[];
 let view="overzicht",q="",expFilter="alle",klSort="recent",bonFilter="alle",bq="",terugAll=false;
 function setView(v){view=v;try{localStorage.setItem("mae-view",v)}catch(e){};render();window.scrollTo(0,0)}
-try{const v=localStorage.getItem("mae-view");if(v&&v!=="agenda")view=v}catch(e){}
+try{const v=localStorage.getItem("mae-view");if(v)view=v}catch(e){}
 document.querySelectorAll("[data-v]").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.v)));
 let tt;function toast(m){const t=document.getElementById("toast");t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2600)}
 
@@ -375,17 +377,17 @@ function clients(){
 /* ---------- render ---------- */
 function render(){
   document.querySelectorAll("[data-v]").forEach(b=>b.setAttribute("aria-current",b.dataset.v===view?"page":"false"));
-  {const n=AV.filter(a=>a.status==="nieuw").length;document.querySelectorAll('[data-v="overzicht"]').forEach(b=>b.classList.toggle("hasnew",n>0));if(navigator.setAppBadge){try{n?navigator.setAppBadge(n):navigator.clearAppBadge()}catch(e){}}}
+  {const n=AV.filter(a=>a.status==="nieuw").length;document.querySelectorAll('[data-v="agenda"]').forEach(b=>b.classList.toggle("hasnew",n>0));if(navigator.setAppBadge){try{n?navigator.setAppBadge(n):navigator.clearAppBadge()}catch(e){}}}
   const main=document.getElementById("main");
   if(!db){main.innerHTML=`<div class="view"><p class="empty">Je administratie wordt geladen…</p></div>`;return}
   if(!ready.tx){main.innerHTML=`<div class="view"><p class="empty">Je administratie wordt geladen…</p></div>`;return}
-  main.innerHTML=`<div class="view">${({overzicht:vOverzicht,klanten:vKlanten,bonnen:vBonnen,uitgaven:vUitgaven,kor:vKorView}[view]||vOverzicht)()}</div>`;
+  main.innerHTML=`<div class="view">${({overzicht:vOverzicht,agenda:vAgenda,klanten:vKlanten,bonnen:vBonnen,uitgaven:vUitgaven,kor:vKorView}[view]||vOverzicht)()}</div>`;
   bind();
 }
 
 function vOverzicht(){
   const inc=income(),out=expenses();const bonInc=B.filter(b=>b.amount>0).map(b=>({date:b.sold||"",amount:b.amount}));const bonTot=bonInc.reduce((a,b)=>a+b.amount,0);const omzetBeh=inc.reduce((a,t)=>a+(t.amount||0),0),omzet=omzetBeh+bonTot,uit=out.reduce((a,t)=>a+(t.amount||0),0);
-  if(!inc.length&&!out.length)return `<div><h1 class="h1">Overzicht</h1></div>${vOnline()}${vAankomend()}${vHerinner()}<div class="card"><h2>Nog niets geregistreerd</h2><p class="note" style="margin-top:6px">Tik op de plusknop om je eerste behandeling of uitgave toe te voegen. Zie je hier niets terwijl er wel gegevens zijn? Dan staat je e-mailadres nog niet op de toegangslijst.</p><p class="note" style="margin-top:10px"><button class="link" id="logout">Uitloggen</button></p></div>`;
+  if(!inc.length&&!out.length)return `<div><h1 class="h1">Overzicht</h1></div>${vAankomend()}${vHerinner()}<div class="card"><h2>Nog niets geregistreerd</h2><p class="note" style="margin-top:6px">Tik op de plusknop om je eerste behandeling of uitgave toe te voegen. Zie je hier niets terwijl er wel gegevens zijn? Dan staat je e-mailadres nog niet op de toegangslijst.</p><p class="note" style="margin-top:10px"><button class="link" id="logout">Uitloggen</button></p></div>`;
   const now=new Date(),ym=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
   const thisM=ym(now),prevD=new Date(now.getFullYear(),now.getMonth()-1,1),prevM=ym(prevD);
   const sumM=m=>[...inc,...bonInc].filter(t=>(t.date||"").slice(0,7)===m).reduce((a,t)=>a+(t.amount||0),0);
@@ -406,7 +408,7 @@ function vOverzicht(){
   const rk=(arr,f)=>arr.slice(0,5).map((c,i)=>`<button class="rank" data-client="${c.key}"><i>${i+1}</i><span>${esc(c.name)}</span><b>${f(c)}</b></button>`).join("");
   return `<div><h1 class="h1">Overzicht</h1><p class="sub">${cap(fML.format(now))}</p></div>
   <div class="hero"><span class="k">Winst tot nu toe</span><b class="num">${eur(omzet-uit)}</b><div class="row"><span>Omzet ${eur(omzet)}${tipTot||bonTot?` (waarvan ${[tipTot?eur(tipTot)+" fooi":"",bonTot?eur(bonTot)+" cadeaubonnen":""].filter(Boolean).join(" en ")})`:""}</span><span>Uitgaven ${eur(uit)}</span></div></div>
-  ${vOnline()}${vAankomend()}${vHerinner()}
+  ${vAankomend()}${vHerinner()}
   ${vTerug()}
   <div class="tiles">
     <div class="tile"><span>Omzet ${fM.format(now).replace(".","")}</span><b class="num">${eur(cm)}</b>${diff!==null?`<em class="${diff>=0?"up":"down"}">${diff>=0?"+":""}${diff}% t.o.v. vorige maand</em>`:"<em> </em>"}</div>
@@ -426,17 +428,24 @@ function vOverzicht(){
   <p class="note" style="text-align:center">Ingelogd als ${esc(SB.email)}${fidAvail?` · <button class="link" id="faceid">Face ID ${fidId()?"uitzetten":"aanzetten"}</button>`:""} · <button class="link" id="logout">Uitloggen</button></p>`;
 }
 function apptPrice(a){return a.price!=null&&a.price!==""?Number(a.price)||0:(a.items&&a.items.length?priceFor(a.items,a.date).total:0)}
-function vAankomend(){
+function vAankomend(full){
   const t=today(),tm=(()=>{const d=new Date();d.setDate(d.getDate()+1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")})();
   const srt=(a,b)=>((a.date||"")+(a.time||"")).localeCompare((b.date||"")+(b.time||""));
   const due=A.filter(a=>(a.date||"")<t).sort(srt),up=A.filter(a=>(a.date||"")>=t).sort(srt);
   const row=a=>{const d=pd(a.date),rel=a.date===t?"Vandaag":a.date===tm?"Morgen":"";return `<div class="appt"><div class="when"><small>${fDow.format(d)}</small><b>${d.getDate()}</b></div><button class="who2" data-apptclient="${esc(a.client)}" style="min-width:0;text-align:left;padding:0;display:grid;gap:2px"><strong>${esc(a.client)}</strong> <span class="note">${rel?rel+" · ":""}${esc(a.time||"")}${(()=>{const c=clients().find(x=>x.key===slug(a.client));return c?" · "+eur(c.total)+" totaal":" · nieuwe klant"})()}</span><span class="note" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${(()=>{const p=apptPrice(a);return p?`<b style="color:var(--ink);font-weight:600">${eur(p)}</b> · `:""})()}${esc(a.desc||"Behandeling")}</span></button><div class="actions" style="justify-content:end;gap:6px;flex-wrap:nowrap"><button class="mini dark" data-pay="${a.id}">Afrekenen</button><button class="mini" data-quoteappt="${a.id}" aria-label="Prijs sturen aan ${esc(a.client)}" title="Prijs sturen"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></button>${(a.date||"")<t?"":`<button class="mini" data-remind="${a.id}" aria-label="Herinnering sturen aan ${esc(a.client)}" title="Herinnering"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></button>`}<button class="mini" data-delappt="${a.id}" aria-label="Afspraak met ${esc(a.client)} verwijderen">×</button></div></div>`};
   const exp=up.reduce((s,a)=>s+apptPrice(a),0),expDue=due.reduce((s,a)=>s+apptPrice(a),0),unk=[...up,...due].filter(a=>!apptPrice(a)).length;
-  return `<div class="card"><div class="hd"><h2>Aankomend</h2><span style="display:flex;gap:14px"><button class="link" id="quoteNew">Prijsopgave</button><button class="link" id="addAppt">+ Afspraak</button></span></div>
+  const dayHd=a=>{const d=pd(a.date);return a.date===t?"Vandaag":a.date===tm?"Morgen":cap(new Intl.DateTimeFormat("nl-NL",{weekday:"long",day:"numeric",month:"long"}).format(d))};
+  const grouped=list=>list.map((a,i)=>(i===0||list[i-1].date!==a.date?`<div class="grp" style="margin:${i?14:4}px 0 2px">${dayHd(a)}</div>`:"")+row(a)).join("");
+  return `<div class="card"><div class="hd"><h2>${full?"Gepland":"Aankomend"}</h2><span style="display:flex;gap:14px"><button class="link" id="quoteNew">Prijsopgave</button><button class="link" id="addAppt">+ Afspraak</button></span></div>
     ${up.length||due.length?`<div class="duo" style="margin-bottom:10px"><div class="star" style="padding:12px"><span class="k">Verwacht gepland</span><strong>${eur(exp)}</strong><small>${up.length} afspra${up.length===1?"ak":"ken"}</small></div><div class="star" style="padding:12px"><span class="k">Nog af te rekenen</span><strong>${eur(expDue)}</strong><small>${due.length} afspra${due.length===1?"ak":"ken"}</small></div></div>${unk?`<p class="note" style="margin:-2px 0 6px">${unk} afspra${unk===1?"ak heeft":"ken hebben"} nog geen prijs: kies de behandeling bij afrekenen.</p>`:""}`:""}
-    ${due.length?`<div class="grp" style="margin:2px 0 2px">Nog afrekenen</div>${due.map(row).join("")}${up.length?`<div class="grp" style="margin:12px 0 2px">Gepland</div>`:""}`:""}
-    ${up.length?up.slice(0,8).map(row).join("")+(up.length>8?`<p class="note" style="padding-top:8px">En nog ${up.length-8} later.</p>`:""):(due.length?"":'<p class="empty">Geen afspraken gepland. Zet ze in je Apple Agenda en vraag Claude om ze hier neer te zetten, of tik op + Afspraak.</p>')}
+    ${due.length?`<div class="grp" style="margin:2px 0 2px">Nog afrekenen</div>${due.map(row).join("")}${up.length&&!full?`<div class="grp" style="margin:12px 0 2px">Gepland</div>`:""}`:""}
+    ${up.length?(full?grouped(up):up.slice(0,8).map(row).join("")+(up.length>8?`<p class="note" style="padding-top:8px">En nog ${up.length-8} later. <button class="link" data-go="agenda">Bekijk alles</button></p>`:"")):(due.length?"":'<p class="empty">Geen afspraken gepland. Zet ze in je Apple Agenda en vraag Claude om ze hier neer te zetten, of tik op + Afspraak.</p>')}
   </div>`;
+}
+function vAgenda(){
+  const t=today(),up=A.filter(a=>(a.date||"")>=t),wk=(()=>{const d=new Date();d.setDate(d.getDate()+7);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")})();
+  const n7=up.filter(a=>a.date<wk).length;
+  return `<div><h1 class="h1">Agenda</h1><p class="sub">${up.length?`${up.length} klant${up.length===1?"":"en"} gepland${n7?`, waarvan ${n7} deze week`:""}`:"Klanten die nog komen"}</p></div>${vOnline()}${vAankomend(true)}`;
 }
 function vKorView(){
   const inc=income(),out=expenses(),bonInc=B.filter(b=>b.amount>0).map(b=>({date:b.sold||"",amount:b.amount}));
@@ -576,6 +585,7 @@ function bind(){
   document.querySelectorAll("[data-apptclient]").forEach(b=>b.onclick=()=>{const k=slug(b.dataset.apptclient);if(clients().some(x=>x.key===k))openClient(k);else toast(b.dataset.apptclient+" is een nieuwe klant, er zijn nog geen behandelingen.")});
   const qn=document.getElementById("quoteNew");if(qn)qn.onclick=()=>openQuote();
   document.querySelectorAll("[data-quoteappt]").forEach(b=>b.onclick=()=>{const a=A.find(x=>x.id===b.dataset.quoteappt);if(a)openQuote({client:a.client,date:a.date||"",time:a.time||"",items:[...(a.items||[])],...(a.price!=null&&a.price!==""?{amount:a.price}:{})})});
+  document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>setView(b.dataset.go));
   const ot=document.getElementById("openTijden");if(ot)ot.onclick=()=>openTijden();
   document.querySelectorAll("[data-avok]").forEach(b=>b.onclick=()=>openAanvraag(b.dataset.avok,"ok"));
   document.querySelectorAll("[data-avno]").forEach(b=>b.onclick=()=>openAanvraag(b.dataset.avno,"no"));
@@ -801,9 +811,18 @@ function copyText(t){
   try{navigator.clipboard.writeText(t).then(done,fb)}catch(e){fb()}
 }
 
+function tipCalc(s){
+  const n=v=>parseFloat(String(v??"").replace(",","."));
+  const a=n(s.amount),r=n(s.recv);
+  if(String(s.recv||"").trim()===""||isNaN(r))return "Vul in wat de klant je gaf. De app rekent de fooi uit.";
+  if(isNaN(a))return "Vul eerst de prijs in.";
+  const tp=Math.round((r-a)*100)/100;
+  if(tp<0)return `<span style="color:var(--no)">${eurRaw(-tp)} minder dan de prijs</span>`;
+  return tp?`Fooi: <b style="color:var(--ink)">${eurRaw(tp)}</b>`:"Geen fooi (precies de prijs)";
+}
 function openTx(t,preset){
   if(!db)return;
-  const edit=!!t;let s=edit?{...t,items:[...(t.items||[])]}:{kind:"in",date:today(),client:"",desc:"",note:"",amount:"",items:[],cat:"Verf",...(preset||{})};
+  const edit=!!t;let s=edit?{...t,items:[...(t.items||[])],recv:t.tip?Math.round(((t.amount||0)+t.tip)*100)/100:""}:{kind:"in",date:today(),client:"",desc:"",note:"",amount:"",items:[],cat:"Verf",...(preset||{})};
   let touched=edit||s.amount!=="";let confirmDel=false,showQuote=false;
   const names=[...new Set(clients().map(c=>c.name))].sort();
   function draw(){
@@ -817,7 +836,8 @@ function openTx(t,preset){
         <div class="f"><span>Behandeling</span>${groups}</div>
         <label class="f"><span>Omschrijving${s.items.length?" (automatisch, aan te passen)":""}</span><input id="t-desc" placeholder="Bijv. teennagels lakken, oksels harsen" value="${esc(s.desc)}"></label>
         <div class="row2"><label class="f"><span>Datum</span><input id="t-date" type="date" value="${esc(s.date)}"></label><label class="f"><span>Prijs behandeling</span><input id="t-amt" inputmode="decimal" placeholder="0,00" value="${s.amount===""?"":String(s.amount).replace(".",",")}"></label></div>
-        <label class="f"><span>Fooi (optioneel)</span><input id="t-tip" inputmode="decimal" placeholder="0,00" value="${s.tip?String(s.tip).replace(".",","):""}"></label>
+        <label class="f"><span>Ontvangen van klant (optioneel)</span><input id="t-recv" inputmode="decimal" placeholder="Bijv. 25,00" value="${esc(String(s.recv||"").replace(".",","))}"></label>
+        <p class="note" id="t-tipcalc" style="margin-top:-6px">${tipCalc(s)}</p>
         ${s.items.length?`<div class="sum"><span>Prijslijst ${pr.year}: <b>${eurRaw(pr.total)}</b>${pr.lines.length>1?" · "+pr.lines.map(l=>esc(l[0])).join(", "):""}</span>${Number(String(s.amount).replace(",","."))!==pr.total?`<button id="useP">Gebruik</button>`:""}</div>`:""}
         <label class="f"><span>Notitie (kleur, bijzonderheden)</span><input id="t-note" placeholder="Bijv. lichtbruin + puntje donkerbruin" value="${esc(s.note)}"></label>`
       :`
@@ -830,13 +850,14 @@ function openTx(t,preset){
       ${s.kind==="in"&&showQuote&&makeQuote(s)?quoteHtml(makeQuote(s)):""}`;
     sheet.querySelector(".x").onclick=closeSheet;
     const g=id=>document.getElementById(id);
-    const sync=()=>{["client","desc","date","note"].forEach(k=>{const el=g("t-"+k);if(el)s[k]=el.value});const a=g("t-amt");if(a)s.amount=a.value;const tp=g("t-tip");if(tp)s.tip=tp.value};
+    const sync=()=>{["client","desc","date","note"].forEach(k=>{const el=g("t-"+k);if(el)s[k]=el.value});const a=g("t-amt");if(a)s.amount=a.value;const rv=g("t-recv");if(rv)s.recv=rv.value};
     sheet.querySelectorAll("[data-kind]").forEach(b=>b.onclick=()=>{sync();s.kind=b.dataset.kind;draw()});
     sheet.querySelectorAll("[data-it]").forEach(b=>b.onclick=()=>{sync();const k=b.dataset.it;
       if(s.items.includes(k))s.items=s.items.filter(i=>i!==k);else{s.items=s.items.filter(i=>!(EXCL[k]||[]).includes(i));s.items.push(k)}
       s.desc=cap(priceFor(s.items,s.date).lines.map(l=>l[0].replace(/^(Combi|Extra) /,"")).join(" + "));draw()});
     sheet.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{sync();s.cat=b.dataset.c;draw()});
-    const amt=g("t-amt");if(amt){amt.oninput=()=>{touched=true};amt.onchange=()=>{if(showQuote){sync();draw()}}}
+    const tcU=()=>{const c=g("t-tipcalc");if(c){sync();c.innerHTML=tipCalc(s)}};const rvi=g("t-recv");if(rvi)rvi.oninput=tcU;
+    const amt=g("t-amt");if(amt){amt.oninput=()=>{touched=true;tcU()};amt.onchange=()=>{if(showQuote){sync();draw()}}}
     const cl=g("t-client");if(cl)cl.onchange=()=>{if(showQuote){sync();draw()}};
     const qb=g("t-quote");if(qb)qb.onclick=()=>{sync();if(!makeQuote(s))return err("Kies eerst een behandeling of vul een bedrag in.");showQuote=!showQuote;draw();if(showQuote){const r=sheet.querySelector(".receipt");if(r)r.scrollIntoView({behavior:"smooth",block:"start"})}};
     const qi=g("q-img");if(qi)qi.onclick=()=>saveReceipt(makeQuote(s),qi);
@@ -852,8 +873,10 @@ function openTx(t,preset){
       if(s.kind==="in"&&!s.client.trim())return err("Vul de naam van de klant in.");
       if(s.kind==="out"&&!s.desc.trim())return err("Vul in wat je hebt gekocht.");
       if(isNaN(a)||a<0)return err("Vul een geldig bedrag in, bijvoorbeeld 18,50.");
-      const tp=s.kind==="in"&&String(s.tip||"").trim()!==""?parseFloat(String(s.tip).replace(",",".")):0;
-      if(isNaN(tp)||tp<0)return err("Vul bij fooi een geldig bedrag in, of laat het leeg.");
+      const rv=s.kind==="in"&&String(s.recv||"").trim()!==""?parseFloat(String(s.recv).replace(",",".")):null;
+      if(rv!==null&&(isNaN(rv)||rv<0))return err("Vul bij ontvangen een geldig bedrag in, of laat het leeg.");
+      if(rv!==null&&rv<a-0.001)return err("Je hebt minder ontvangen dan de prijs. Pas de prijs aan (bijvoorbeeld bij korting) of het ontvangen bedrag.");
+      const tp=rv===null?0:Math.round((rv-a)*100)/100;
       const body={kind:s.kind,date:s.date||"",client:s.kind==="in"?s.client.trim():"",desc:s.desc.trim(),note:s.note.trim(),amount:Math.round(a*100)/100,items:s.kind==="in"?s.items:[],created:edit?(t.created||new Date().toISOString()):new Date().toISOString()};
       if(s.kind==="out")body.cat=s.cat;
       if(tp>0)body.tip=Math.round(tp*100)/100;
@@ -931,7 +954,7 @@ function vOnline(){
     <div style="min-width:0;display:grid;gap:2px"><strong>${esc(a.name)}</strong><span class="note">${esc(a.time)} · ${esc(itemsDesc(a.items))}${pr?" · "+eur(pr):""}</span>${a.note?`<span class="note" style="font-style:italic">“${esc(a.note)}”</span>`:""}</div>
     <div class="actions" style="justify-content:flex-end"><button class="mini" data-avno="${a.id}">Afwijzen</button><button class="mini dark" data-avok="${a.id}">Goedkeuren</button></div></div>`};
   return `<div class="card${nw.length?" newreq":""}"><div class="hd"><h2>Online agenda${nw.length?` <span class="chip no" style="vertical-align:2px">${nw.length} nieuw</span>`:""}</h2><button class="link" id="openTijden">Tijden</button></div>
-    ${nw.length?nw.map(row).join(""):`<p class="note">${free?`Er ${free===1?"staat 1 tijd":"staan "+free+" tijden"} open op je website. Aanvragen verschijnen hier.`:`Er staan nog geen tijden open op je website. Tik op <b>Tijden open zetten</b>.`}</p>`}
+    ${nw.length?nw.map(row).join(""):`<p class="note">${free?`Er ${free===1?"staat 1 tijd":"staan "+free+" tijden"} open op je website. Aanvragen verschijnen hier.`:`Er staan nog geen tijden open op je website. Tik op <b>Tijden</b>.`}</p>`}
   </div>`;
 }
 function openTijden(){
