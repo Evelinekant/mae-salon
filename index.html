@@ -244,6 +244,25 @@ body.priv .meter i{display:none}
   main{padding-bottom:calc(156px + env(safe-area-inset-bottom,0px))!important}
   .toast{bottom:calc(156px + env(safe-area-inset-bottom,0px))}
 }
+/* Overzicht: maand centraal */
+.mhero .row b.sm{font-family:inherit;font-size:inherit;font-weight:600}
+.mbarline{height:8px;border-radius:99px;background:color-mix(in srgb,var(--accent-ink) 22%,transparent);overflow:hidden;margin:8px 0 4px}
+.mbarline i{display:block;height:100%;background:var(--accent-ink);border-radius:99px}
+.mhero .cmp{font-size:13px;opacity:.75}
+.mbar .in{fill:var(--bar-2)}.mbar .ex{fill:transparent;stroke:var(--bar-2);stroke-dasharray:3 3}
+.mbar.sel .in{fill:var(--bar)}.mbar.sel .ex{stroke:var(--bar)}
+.legend{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-left:6px}
+.legend .lin{background:var(--bar)}.legend .lex{border:1px dashed var(--bar)}
+.mdet{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:10px}
+.mdh{display:flex;align-items:center;gap:8px}.mdh b{font-family:var(--display);font-size:22px;font-weight:500}
+.mgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.mgrid div{background:var(--gold-soft);border-radius:14px;padding:10px 12px;display:grid;gap:1px;min-width:0}
+.mgrid span{font-size:12px;color:var(--muted)}.mgrid b{font-family:var(--display);font-size:24px;font-weight:500;line-height:1.1}
+.mgrid small{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:560px){.mgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:761px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
 /* Online agenda */
 .newreq{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
 .hasnew{position:relative}
@@ -385,6 +404,7 @@ function render(){
   bind();
 }
 
+let OVD=null;
 function vOverzicht(){
   const inc=income(),out=expenses();const bonInc=B.filter(b=>b.amount>0).map(b=>({date:b.sold||"",amount:b.amount}));const bonTot=bonInc.reduce((a,b)=>a+b.amount,0);const omzetBeh=inc.reduce((a,t)=>a+(t.amount||0),0),omzet=omzetBeh+bonTot,uit=out.reduce((a,t)=>a+(t.amount||0),0);
   if(!inc.length&&!out.length)return `<div><h1 class="h1">Overzicht</h1></div>${vHerinner()}<div class="card"><h2>Nog niets geregistreerd</h2><p class="note" style="margin-top:6px">Tik op de plusknop om je eerste behandeling of uitgave toe te voegen. Zie je hier niets terwijl er wel gegevens zijn? Dan staat je e-mailadres nog niet op de toegangslijst.</p><p class="note" style="margin-top:10px"><button class="link" id="logout">Uitloggen</button></p></div>`;
@@ -395,24 +415,53 @@ function vOverzicht(){
   const year=String(now.getFullYear());const yInc=inc.filter(t=>(t.date||"").startsWith(year));const yBon=bonInc.filter(t=>t.date.startsWith(year)).reduce((a,t)=>a+t.amount,0);
   const tipTot=tipTotal();const paid=inc.filter(t=>t.amount>0);const avg=paid.length?(omzetBeh-tipTot)/paid.length:0;
   const cl=clients();const ret=cl.filter(c=>c.visits>1).length;
-  // monthly series
+  const outM=m=>out.filter(t=>(t.date||"").slice(0,7)===m).reduce((a,t)=>a+(t.amount||0),0);
+  const expM=m=>A.filter(a=>(a.date||"").slice(0,7)===m).reduce((s,a)=>s+apptPrice(a),0);
+  const cntA=m=>A.filter(a=>(a.date||"").slice(0,7)===m).length;
+  const futM=[...new Set(A.map(a=>(a.date||"").slice(0,7)).filter(m=>m>thisM))].sort();
+  const cmExp=expM(thisM),cmN=cntA(thisM),cmTot=cm+cmExp,pctIn=cmTot?Math.round(cm/cmTot*100):100;
+  // maanden voor de grafiek: tot en met deze maand + maanden met geplande afspraken
   const months=[...new Set([...inc,...bonInc].filter(t=>t.date).map(t=>t.date.slice(0,7)))].sort();
-  let series=[];if(months.length){let d=pd(months[0]+"-01");const end=pd(thisM+"-01");while(d<=end){series.push(ym(d));d=new Date(d.getFullYear(),d.getMonth()+1,1)}}
-  series=series.slice(-18);const vals=series.map(sumM);const max=Math.max(50,...vals);
-  const W=Math.max(520,series.length*48),H=210,pl=8,pb=28,pt=22,bw=(W-pl*2)/series.length;
-  const bars=series.map((m,i)=>{const v=vals[i],h=(H-pb-pt)*v/max,x=pl+i*bw+bw*.18,w=bw*.64,y=H-pb-h;const cur=m===thisM;
-    return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(h,1).toFixed(1)}" rx="5" fill="var(${cur?"--bar":"--bar-2"})"><title>${cap(fML.format(pd(m+"-01")))}: ${eur(v)}</title></rect>${v&&!PRIV?`<text class="val" x="${(x+w/2).toFixed(1)}" y="${(y-6).toFixed(1)}" text-anchor="middle">${Math.round(v)}</text>`:""}<text x="${(x+w/2).toFixed(1)}" y="${H-9}" text-anchor="middle">${fM.format(pd(m+"-01")).replace(".","")}${m.endsWith("-01")||i===0?" '"+m.slice(2,4):""}</text>`}).join("");
+  let series=[];if(months.length){let d=pd(months[0]+"-01");const end=pd((futM[futM.length-1]||thisM)+"-01");while(d<=end){series.push(ym(d));d=new Date(d.getFullYear(),d.getMonth()+1,1)}}
+  if(!series.includes(thisM))series.push(thisM);
+  series=series.slice(-15);
+  const valsIn=series.map(sumM),valsEx=series.map(expM);const max=Math.max(50,...series.map((m,i)=>valsIn[i]+valsEx[i]));
+  const W=Math.max(520,series.length*52),H=220,pl=8,pb=28,pt=24,bw=(W-pl*2)/series.length;
+  const bars=series.map((m,i)=>{const v=valsIn[i],e=valsEx[i],sc=(H-pb-pt)/max,h=v*sc,he=e*sc,x=pl+i*bw+bw*.18,w=bw*.64,y=H-pb-h,ye=y-he;
+    return `<g class="mbar${m===thisM?" sel":""}" data-m="${m}" style="cursor:pointer"><rect x="${(pl+i*bw).toFixed(1)}" y="0" width="${bw.toFixed(1)}" height="${H}" fill="transparent"/>
+      ${e?`<rect class="ex" x="${x.toFixed(1)}" y="${ye.toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(he,1).toFixed(1)}" rx="5"/>`:""}
+      <rect class="in" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(h,1).toFixed(1)}" rx="5"/>
+      ${(v+e)&&!PRIV?`<text class="val" x="${(x+w/2).toFixed(1)}" y="${((e?ye:y)-6).toFixed(1)}" text-anchor="middle">${Math.round(v+e)}</text>`:""}
+      <text x="${(x+w/2).toFixed(1)}" y="${H-9}" text-anchor="middle">${fM.format(pd(m+"-01")).replace(".","")}${m.endsWith("-01")||i===0?" '"+m.slice(2,4):""}</text></g>`}).join("");
   const grid=[.5,1].map(f=>{const y=H-pb-(H-pb-pt)*f;return `<line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="var(--line)" stroke-dasharray="3 4"/><text x="${W-2}" y="${y-4}" text-anchor="end">${eur(max*f)}</text>`}).join("");
+  OVD=m=>{const ti=inc.filter(t=>(t.date||"").slice(0,7)===m),inM=sumM(m),o=outM(m),e=expM(m),n=cntA(m),tip=ti.reduce((a,t)=>a+(t.tip||0),0),bn=bonInc.filter(t=>t.date.slice(0,7)===m).reduce((a,t)=>a+t.amount,0);
+    return `<div class="mdet"><div class="mdh"><b>${cap(fML.format(pd(m+"-01")))}</b>${m===thisM?'<span class="chip">deze maand</span>':m>thisM?'<span class="chip">gepland</span>':""}</div>
+      <div class="mgrid">
+        <div><span>Binnen</span><b class="num">${eur(inM)}</b><small>${ti.length} behandeling${ti.length===1?"":"en"}</small></div>
+        ${m<thisM&&!n?`<div><span>Fooi</span><b class="num">${eur(tip)}</b><small>${bn?eur(bn)+" cadeaubonnen":"&nbsp;"}</small></div>`:`<div><span>${m<thisM?"Nog af te rekenen":"Nog verwacht"}</span><b class="num">${eur(e)}</b><small>${n} afspra${n===1?"ak":"ken"}</small></div>`}
+        <div><span>Uitgaven</span><b class="num">${eur(o)}</b><small>${o?"materiaal e.d.":"geen"}</small></div>
+        <div><span>Winst</span><b class="num">${eur(inM-o)}</b><small>${[tip?eur(tip)+" fooi":"",bn?eur(bn)+" bonnen":""].filter(Boolean).join(" · ")||"&nbsp;"}</small></div>
+      </div></div>`};
+  const yWinst=yInc.reduce((a,t)=>a+t.amount,0)+yBon-out.filter(t=>(t.date||"").startsWith(year)).reduce((a,t)=>a+(t.amount||0),0);
   const recent=T.filter(t=>t.kind!=="noshow").slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.created||"").localeCompare(a.created||"")).slice(0,8);
   const byV=cl.slice().sort((a,b)=>b.visits-a.visits||b.total-a.total),byT=cl.slice().sort((a,b)=>b.total-a.total||b.visits-a.visits);const tv=byV[0],tm=byT[0];
   const rk=(arr,f)=>arr.slice(0,5).map((c,i)=>`<button class="rank" data-client="${c.key}"><i>${i+1}</i><span>${esc(c.name)}</span><b>${f(c)}</b></button>`).join("");
   return `<div><h1 class="h1">Overzicht</h1><p class="sub">${cap(fML.format(now))}</p></div>
-  <div class="hero"><span class="k">Winst tot nu toe</span><b class="num">${eur(omzet-uit)}</b><div class="row"><span>Omzet ${eur(omzet)}${tipTot||bonTot?` (waarvan ${[tipTot?eur(tipTot)+" fooi":"",bonTot?eur(bonTot)+" cadeaubonnen":""].filter(Boolean).join(" en ")})`:""}</span><span>Uitgaven ${eur(uit)}</span></div></div>
+  <div class="hero mhero"><span class="k">Binnen in ${fML.format(now).split(" ")[0]}</span><b class="num">${eur(cm)}</b>
+    <div class="mbarline" role="img" aria-label="Binnen ${pctIn}% van verwacht"><i style="width:${PRIV?50:pctIn}%"></i></div>
+    <div class="row"><span>${cmExp?`Nog verwacht <b class="sm">${eur(cmExp)}</b> · ${cmN} afspra${cmN===1?"ak":"ken"}`:"Geen afspraken meer gepland deze maand"}</span><span>Samen ${eur(cmTot)}</span></div>
+    ${diff!==null?`<span class="cmp">${diff>=0?"+":""}${diff}% t.o.v. ${fML.format(prevD).split(" ")[0]} (${eur(pm)})</span>`:""}</div>
   ${vHerinner()}
   ${vTerug()}
+  <div class="card"><div class="hd"><h2>Per maand</h2><span class="legend"><i class="lin"></i>binnen <i class="lex"></i>verwacht</span></div>
+    <div class="chartbox"><svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Inkomen per maand">${grid}${bars}</svg></div>
+    <p class="note" style="margin:2px 0 10px">Tik op een maand voor de details.</p>
+    <div id="ovdet">${OVD(thisM)}</div></div>
   <div class="tiles">
-    <div class="tile"><span>Omzet ${fM.format(now).replace(".","")}</span><b class="num">${eur(cm)}</b>${diff!==null?`<em class="${diff>=0?"up":"down"}">${diff>=0?"+":""}${diff}% t.o.v. vorige maand</em>`:"<em> </em>"}</div>
-    <div class="tile"><span>Omzet ${year}</span><b class="num">${eur(yInc.reduce((a,t)=>a+t.amount,0)+yBon)}</b><em>${yInc.length} behandelingen</em></div>
+    <div class="tile"><span>Inkomen ${year}</span><b class="num">${eur(yInc.reduce((a,t)=>a+t.amount,0)+yBon)}</b><em>${yInc.length} behandelingen</em></div>
+    <div class="tile"><span>Winst ${year}</span><b class="num">${eur(yWinst)}</b><em>na uitgaven</em></div>
+    <div class="tile"><span>Totaal inkomen</span><b class="num">${eur(omzet)}</b><em>${tipTot||bonTot?"waarvan "+[tipTot?eur(tipTot)+" fooi":"",bonTot?eur(bonTot)+" bonnen":""].filter(Boolean).join(", "):"sinds de start"}</em></div>
+    <div class="tile"><span>Totale winst</span><b class="num">${eur(omzet-uit)}</b><em>${eur(uit)} uitgaven</em></div>
     <div class="tile"><span>Gemiddeld per behandeling</span><b class="num">${eur(avg)}</b><em>${paid.length} betaald totaal</em></div>
     <div class="tile"><span>Klanten</span><b class="num">${cl.length}</b><em>${ret} komen terug</em></div>
   </div>
@@ -422,8 +471,6 @@ function vOverzicht(){
       <button class="star" data-client="${tm.key}"><span class="k">Levert het meest op</span><strong>${esc(tm.name)}</strong><b>${eur(tm.total)}</b><small>${tm.visits} bezoeken</small></button>
     </div>
     <div class="duo lists"><div><div class="grp" style="margin-bottom:4px">Meeste bezoeken</div>${rk(byV,c=>c.visits+"×")}</div><div><div class="grp" style="margin-bottom:4px">Meeste omzet</div>${rk(byT,c=>eur(c.total))}</div></div></div>`:""}
-  <div class="card"><div class="hd"><h2>Omzet per maand</h2><span class="note">${series.length>1?"laatste "+series.length+" maanden":""}</span></div>
-    <div class="chartbox"><svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Omzet per maand">${grid}${bars}</svg></div></div>
   <div class="card"><div class="hd"><h2>Laatst toegevoegd</h2><button class="link" data-go="klanten">Alle klanten</button></div><div class="list">${recent.map(rowTx).join("")||'<p class="empty">Nog niets.</p>'}</div></div>
   <p class="note" style="text-align:center">Ingelogd als ${esc(SB.email)}${fidAvail?` · <button class="link" id="faceid">Face ID ${fidId()?"uitzetten":"aanzetten"}</button>`:""} · <button class="link" id="logout">Uitloggen</button></p>`;
 }
@@ -585,7 +632,8 @@ function bind(){
   document.querySelectorAll("[data-apptclient]").forEach(b=>b.onclick=()=>{const k=slug(b.dataset.apptclient);if(clients().some(x=>x.key===k))openClient(k);else toast(b.dataset.apptclient+" is een nieuwe klant, er zijn nog geen behandelingen.")});
   const qn=document.getElementById("quoteNew");if(qn)qn.onclick=()=>openQuote();
   document.querySelectorAll("[data-quoteappt]").forEach(b=>b.onclick=()=>{const a=A.find(x=>x.id===b.dataset.quoteappt);if(a)openQuote({client:a.client,date:a.date||"",time:a.time||"",items:[...(a.items||[])],...(a.price!=null&&a.price!==""?{amount:a.price}:{})})});
-  document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>setView(b.dataset.go));
+  {const cb=document.querySelector(".chartbox");if(cb){const sel=cb.querySelector(".mbar.sel");cb.scrollLeft=sel?Math.max(0,sel.getBoundingClientRect().left-cb.getBoundingClientRect().left-cb.clientWidth/2):cb.scrollWidth}}
+  document.querySelectorAll(".mbar").forEach(g=>g.onclick=()=>{document.querySelectorAll(".mbar").forEach(x=>x.classList.toggle("sel",x===g));const d=document.getElementById("ovdet");if(d&&OVD)d.innerHTML=OVD(g.dataset.m)});
   const ot=document.getElementById("openTijden");if(ot)ot.onclick=()=>openTijden();
   document.querySelectorAll("[data-avok]").forEach(b=>b.onclick=()=>openAanvraag(b.dataset.avok,"ok"));
   document.querySelectorAll("[data-avno]").forEach(b=>b.onclick=()=>openAanvraag(b.dataset.avno,"no"));
