@@ -441,7 +441,11 @@ function vOverzicht(){
         ${m<thisM&&!n?`<div><span>Fooi</span><b class="num">${eur(tip)}</b><small>${bn?eur(bn)+" cadeaubonnen":"&nbsp;"}</small></div>`:`<div><span>${m<thisM?"Nog af te rekenen":"Nog verwacht"}</span><b class="num">${eur(e)}</b><small>${n} afspra${n===1?"ak":"ken"}</small></div>`}
         <div><span>Uitgaven</span><b class="num">${eur(o)}</b><small>${o?"materiaal e.d.":"geen"}</small></div>
         <div><span>Winst</span><b class="num">${eur(inM-o)}</b><small>${[tip?eur(tip)+" fooi":"",bn?eur(bn)+" bonnen":""].filter(Boolean).join(" · ")||"&nbsp;"}</small></div>
-      </div></div>`};
+      </div>
+      ${(()=>{const lst=T.filter(t=>(t.kind==="in"||t.kind==="noshow")&&(t.date||"").slice(0,7)===m).sort((a,b)=>(a.date||"").localeCompare(b.date||"")||(a.created||"").localeCompare(b.created||""));
+        const names=new Set(lst.filter(t=>t.kind==="in").map(t=>slug(t.client||"")));
+        return lst.length?`<div class="grp" style="margin:6px 0 0">Wie er was · ${names.size} klant${names.size===1?"":"en"}</div><div class="list">${lst.map(t=>t.kind==="noshow"?`<div class="item" style="cursor:default"><span class="av out">!</span><span><strong>${esc(t.client||"")}</strong><small>${dShort(t.date)} · niet komen opdagen</small></span><span></span></div>`:rowTx(t)).join("")}</div>`:`<p class="note">${m>thisM?"Nog geen behandelingen, alleen geplande afspraken.":"Geen behandelingen in deze maand."}</p>`})()}
+    </div>`};
   const yWinst=yInc.reduce((a,t)=>a+t.amount,0)+yBon-out.filter(t=>(t.date||"").startsWith(year)).reduce((a,t)=>a+(t.amount||0),0);
   const recent=T.filter(t=>t.kind!=="noshow").slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.created||"").localeCompare(a.created||"")).slice(0,8);
   const byV=cl.slice().sort((a,b)=>b.visits-a.visits||b.total-a.total),byT=cl.slice().sort((a,b)=>b.total-a.total||b.visits-a.visits);const tv=byV[0],tm=byT[0];
@@ -633,7 +637,7 @@ function bind(){
   const qn=document.getElementById("quoteNew");if(qn)qn.onclick=()=>openQuote();
   document.querySelectorAll("[data-quoteappt]").forEach(b=>b.onclick=()=>{const a=A.find(x=>x.id===b.dataset.quoteappt);if(a)openQuote({client:a.client,date:a.date||"",time:a.time||"",items:[...(a.items||[])],...(a.price!=null&&a.price!==""?{amount:a.price}:{})})});
   {const cb=document.querySelector(".chartbox");if(cb){const sel=cb.querySelector(".mbar.sel");cb.scrollLeft=sel?Math.max(0,sel.getBoundingClientRect().left-cb.getBoundingClientRect().left-cb.clientWidth/2):cb.scrollWidth}}
-  document.querySelectorAll(".mbar").forEach(g=>g.onclick=()=>{document.querySelectorAll(".mbar").forEach(x=>x.classList.toggle("sel",x===g));const d=document.getElementById("ovdet");if(d&&OVD)d.innerHTML=OVD(g.dataset.m)});
+  document.querySelectorAll(".mbar").forEach(g=>g.onclick=()=>{document.querySelectorAll(".mbar").forEach(x=>x.classList.toggle("sel",x===g));const d=document.getElementById("ovdet");if(d&&OVD){d.innerHTML=OVD(g.dataset.m);d.querySelectorAll("[data-tx]").forEach(b=>b.onclick=()=>openTx(T.find(t=>t.id===b.dataset.tx)))}});
   const ot=document.getElementById("openTijden");if(ot)ot.onclick=()=>openTijden();
   document.querySelectorAll("[data-avok]").forEach(b=>b.onclick=()=>openAanvraag(b.dataset.avok,"ok"));
   document.querySelectorAll("[data-avno]").forEach(b=>b.onclick=()=>openAanvraag(b.dataset.avno,"no"));
