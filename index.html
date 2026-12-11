@@ -387,7 +387,7 @@ function render(){
 
 function vOverzicht(){
   const inc=income(),out=expenses();const bonInc=B.filter(b=>b.amount>0).map(b=>({date:b.sold||"",amount:b.amount}));const bonTot=bonInc.reduce((a,b)=>a+b.amount,0);const omzetBeh=inc.reduce((a,t)=>a+(t.amount||0),0),omzet=omzetBeh+bonTot,uit=out.reduce((a,t)=>a+(t.amount||0),0);
-  if(!inc.length&&!out.length)return `<div><h1 class="h1">Overzicht</h1></div>${vAankomend()}${vHerinner()}<div class="card"><h2>Nog niets geregistreerd</h2><p class="note" style="margin-top:6px">Tik op de plusknop om je eerste behandeling of uitgave toe te voegen. Zie je hier niets terwijl er wel gegevens zijn? Dan staat je e-mailadres nog niet op de toegangslijst.</p><p class="note" style="margin-top:10px"><button class="link" id="logout">Uitloggen</button></p></div>`;
+  if(!inc.length&&!out.length)return `<div><h1 class="h1">Overzicht</h1></div>${vHerinner()}<div class="card"><h2>Nog niets geregistreerd</h2><p class="note" style="margin-top:6px">Tik op de plusknop om je eerste behandeling of uitgave toe te voegen. Zie je hier niets terwijl er wel gegevens zijn? Dan staat je e-mailadres nog niet op de toegangslijst.</p><p class="note" style="margin-top:10px"><button class="link" id="logout">Uitloggen</button></p></div>`;
   const now=new Date(),ym=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
   const thisM=ym(now),prevD=new Date(now.getFullYear(),now.getMonth()-1,1),prevM=ym(prevD);
   const sumM=m=>[...inc,...bonInc].filter(t=>(t.date||"").slice(0,7)===m).reduce((a,t)=>a+(t.amount||0),0);
@@ -408,7 +408,7 @@ function vOverzicht(){
   const rk=(arr,f)=>arr.slice(0,5).map((c,i)=>`<button class="rank" data-client="${c.key}"><i>${i+1}</i><span>${esc(c.name)}</span><b>${f(c)}</b></button>`).join("");
   return `<div><h1 class="h1">Overzicht</h1><p class="sub">${cap(fML.format(now))}</p></div>
   <div class="hero"><span class="k">Winst tot nu toe</span><b class="num">${eur(omzet-uit)}</b><div class="row"><span>Omzet ${eur(omzet)}${tipTot||bonTot?` (waarvan ${[tipTot?eur(tipTot)+" fooi":"",bonTot?eur(bonTot)+" cadeaubonnen":""].filter(Boolean).join(" en ")})`:""}</span><span>Uitgaven ${eur(uit)}</span></div></div>
-  ${vAankomend()}${vHerinner()}
+  ${vHerinner()}
   ${vTerug()}
   <div class="tiles">
     <div class="tile"><span>Omzet ${fM.format(now).replace(".","")}</span><b class="num">${eur(cm)}</b>${diff!==null?`<em class="${diff>=0?"up":"down"}">${diff>=0?"+":""}${diff}% t.o.v. vorige maand</em>`:"<em> </em>"}</div>
