@@ -326,13 +326,14 @@ const ITEMS=[
 const NAME=Object.fromEntries(ITEMS.map(([k,n])=>[k,n]));
 const PRICES={
   2026:{p:{"wb-verven":10,"wb-hars":12,"wb-ep":10,"wp-verven":9,"lash":35,"lash-v":40,"lip":5,"kin":7,"wangen":5,"hals":5},wb:18.5,wpwb:17,lipkin:7.5,x1:3.5,x2:6.5,gezicht:17.5,gezichtX:16.5},
-  2027:{p:{"wb-verven":12,"wb-hars":15,"wb-ep":13,"wp-verven":12,"lash":40,"lash-v":45,"lip":8,"kin":8,"wangen":8,"hals":8},wb:22.5,wpwb:21,lipkin:null,gezichtWb:32.5,x1:5,x2:9,fresh:33,lashbrow:65}
+  2027:{p:{"wb-verven":12,"wb-hars":15,"wb-ep":13,"wp-verven":12,"lash":40,"lash-v":45,"lip":8,"kin":8,"wangen":8,"hals":8},wb:22.5,wpwb:21,lipkin:null,gezichtWb:32.5,gezichtWbV:39,x1:5,x2:9,fresh:33,lashbrow:65}
 };
 const EXCL={"wb-hars":["wb-ep"],"wb-ep":["wb-hars"],"lash":["lash-v"],"lash-v":["lash","wp-verven"],"wp-verven":["lash-v"]};
 function priceFor(ids,date){
   const P=PRICES[(date||"")>="2027-01-01"?2027:2026];const s=new Set(ids);let lines=[];
   const take=(arr,n,p)=>{if(arr.every(i=>s.has(i))){arr.forEach(i=>s.delete(i));lines.push([n,p]);return true}return false};
   if(P.lashbrow)take(["lash-v","wb-hars","wb-verven"],"Lash & brow",P.lashbrow);
+  if(P.gezichtWbV)take(["wb-hars","wb-verven","lip","kin","wangen","hals"],"Gezicht compleet harsen + verven",P.gezichtWbV);
   if(P.gezichtWb)take(["wb-hars","lip","kin","wangen","hals"],"Gezicht compleet harsen",P.gezichtWb);
   if(P.fresh)take(["wb-hars","wb-verven","wp-verven"],"Fresh look",P.fresh);
   take(["wb-hars","wb-verven"],"Combi wenkbrauwen harsen + verven",P.wb);
@@ -479,7 +480,10 @@ function vOverzicht(){
   <div class="card"><div class="hd"><h2>Laatst toegevoegd</h2><button class="link" data-go="klanten">Alle klanten</button></div><div class="list">${recent.map(rowTx).join("")||'<p class="empty">Nog niets.</p>'}</div></div>
   <p class="note" style="text-align:center">Ingelogd als ${esc(SB.email)}${fidAvail?` · <button class="link" id="faceid">Face ID ${fidId()?"uitzetten":"aanzetten"}</button>`:""} · <button class="link" id="logout">Uitloggen</button></p>`;
 }
-function apptPrice(a){return a.price!=null&&a.price!==""?Number(a.price)||0:(a.items&&a.items.length?priceFor(a.items,a.date).total:0)}
+/* Prijs van een afspraak: geldt de prijslijst van het moment dat de afspraak is ingepland
+   (afspraken die vóór 1 januari 2027 zijn gemaakt houden de oude prijs) */
+function apptPDate(a){const d=a.date||"",c=String(a.created||"").slice(0,10)||"2026-12-31";return c<d?c:d}
+function apptPrice(a){return a.price!=null&&a.price!==""?Number(a.price)||0:(a.items&&a.items.length?priceFor(a.items,apptPDate(a)).total:0)}
 function vAankomend(full){
   const t=today(),tm=(()=>{const d=new Date();d.setDate(d.getDate()+1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")})();
   const srt=(a,b)=>((a.date||"")+(a.time||"")).localeCompare((b.date||"")+(b.time||""));
@@ -643,7 +647,7 @@ function bind(){
   document.querySelectorAll("[data-avok]").forEach(b=>b.onclick=()=>openAanvraag(b.dataset.avok,"ok"));
   document.querySelectorAll("[data-avno]").forEach(b=>b.onclick=()=>openAanvraag(b.dataset.avno,"no"));
   const aa=document.getElementById("addAppt");if(aa)aa.onclick=()=>openAppt();
-  document.querySelectorAll("[data-pay]").forEach(b=>b.onclick=()=>{const a=A.find(x=>x.id===b.dataset.pay);if(a)openTx(null,{kind:"in",client:a.client,date:a.date<=today()?a.date:today(),desc:a.desc||"",items:a.items||[],fromAppt:a.id})});
+  document.querySelectorAll("[data-pay]").forEach(b=>b.onclick=()=>{const a=A.find(x=>x.id===b.dataset.pay);if(a)openTx(null,{kind:"in",client:a.client,date:a.date<=today()?a.date:today(),desc:a.desc||"",items:a.items||[],fromAppt:a.id,priceDate:apptPDate(a),...(a.price!=null&&a.price!==""?{amount:Number(a.price)||0}:{})})});
   document.querySelectorAll("[data-delappt]").forEach(b=>b.onclick=async()=>{const a=A.find(x=>x.id===b.dataset.delappt);try{await db.collection("afspraken").doc(b.dataset.delappt).delete();toast("Afspraak"+(a?" met "+a.client:"")+" verwijderd")}catch(e){toast("Verwijderen lukte niet. Probeer het opnieuw.")}});
   document.querySelectorAll("[data-sort]").forEach(b=>b.onclick=()=>{klSort=b.dataset.sort;render()});
   document.querySelectorAll("[data-bf]").forEach(b=>b.onclick=()=>{bonFilter=b.dataset.bf;render()});
@@ -791,7 +795,7 @@ function openQuote(preset){
   const s={client:"",date:"",time:"",items:[],amount:"",hidePrice:false,...(preset||{})};let touched=s.amount!=="";
   const names=[...new Set(clients().map(c=>c.name))].sort();
   function draw(){
-    const pr=priceFor(s.items,s.date||today());if(!touched)s.amount=s.items.length?pr.total:"";
+    const pr=priceFor(s.items,s.priceDate||s.date||today());if(!touched)s.amount=s.items.length?pr.total:"";
     const q=makeQuote({...s,date:s.date},{vooraf:true,noPrice:s.hidePrice});
     const groups=["Wenkbrauwen","Wimpers","Ontharen"].map(g=>`<div class="grp">${g}</div><div class="chips">${ITEMS.filter(i=>i[2]===g).map(([k,n])=>`<button class="pick" data-qi="${k}" aria-pressed="${s.items.includes(k)}">${n.replace(/^(Wenkbrauwen|Wimpers) /,"")}</button>`).join("")}</div>`).join("");
     openSheet(`<div class="sh"><h3 id="sheetTitle">Prijsopgave</h3>${xBtn}</div>
@@ -879,7 +883,7 @@ function openTx(t,preset){
   let touched=edit||s.amount!=="";let confirmDel=false,showQuote=false;
   const names=[...new Set(clients().map(c=>c.name))].sort();
   function draw(){
-    const pr=priceFor(s.items,s.date);
+    const pr=priceFor(s.items,s.priceDate||s.date);
     if(!touched&&s.kind==="in"&&s.items.length)s.amount=pr.total;
     const groups=["Wenkbrauwen","Wimpers","Ontharen"].map(g=>`<div class="grp">${g}</div><div class="chips">${ITEMS.filter(i=>i[2]===g).map(([k,n])=>`<button class="pick" data-it="${k}" aria-pressed="${s.items.includes(k)}">${n.replace(/^(Wenkbrauwen|Wimpers) /,"")}</button>`).join("")}</div>`).join("");
     sheet.innerHTML=`<div class="sh"><h3 id="sheetTitle">${edit?(s.kind==="out"?"Uitgave":"Behandeling"):"Nieuw"}</h3>${xBtn}</div>
@@ -907,7 +911,7 @@ function openTx(t,preset){
     sheet.querySelectorAll("[data-kind]").forEach(b=>b.onclick=()=>{sync();s.kind=b.dataset.kind;draw()});
     sheet.querySelectorAll("[data-it]").forEach(b=>b.onclick=()=>{sync();const k=b.dataset.it;
       if(s.items.includes(k))s.items=s.items.filter(i=>i!==k);else{s.items=s.items.filter(i=>!(EXCL[k]||[]).includes(i));s.items.push(k)}
-      s.desc=cap(priceFor(s.items,s.date).lines.map(l=>l[0].replace(/^(Combi|Extra) /,"")).join(" + "));draw()});
+      s.desc=cap(priceFor(s.items,s.priceDate||s.date).lines.map(l=>l[0].replace(/^(Combi|Extra) /,"")).join(" + "));draw()});
     sheet.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{sync();s.cat=b.dataset.c;draw()});
     const tcU=()=>{const c=g("t-tipcalc");if(c){sync();c.innerHTML=tipCalc(s)}};const rvi=g("t-recv");if(rvi)rvi.oninput=tcU;
     const amt=g("t-amt");if(amt){amt.oninput=()=>{touched=true;tcU()};amt.onchange=()=>{if(showQuote){sync();draw()}}}
@@ -917,7 +921,7 @@ function openTx(t,preset){
     const qc=g("q-copy");if(qc)qc.onclick=()=>copyText(g("q-text").value);
     const qs=g("q-share");if(qs)qs.onclick=async()=>{try{await navigator.share({text:g("q-text").value})}catch(e){}};
     const dt=g("t-date");if(dt)dt.onchange=()=>{sync();draw()};
-    const up=g("useP");if(up)up.onclick=()=>{sync();s.amount=priceFor(s.items,s.date).total;touched=true;draw()};
+    const up=g("useP");if(up)up.onclick=()=>{sync();s.amount=priceFor(s.items,s.priceDate||s.date).total;touched=true;draw()};
     const del=g("t-del");if(del)del.onclick=()=>{sync();confirmDel=true;draw()};
     const can=g("t-cancel");if(can)can.onclick=()=>{confirmDel=false;draw()};
     const del2=g("t-del2");if(del2)del2.onclick=async()=>{try{await db.collection("tx").doc(t.id).delete();closeSheet();toast("Verwijderd")}catch(e){err("Verwijderen lukte niet. Probeer het opnieuw.")}};
