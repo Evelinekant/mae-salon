@@ -326,13 +326,14 @@ const ITEMS=[
 const NAME=Object.fromEntries(ITEMS.map(([k,n])=>[k,n]));
 const PRICES={
   2026:{p:{"wb-verven":10,"wb-hars":12,"wb-ep":10,"wp-verven":9,"lash":35,"lash-v":40,"lip":5,"kin":7,"wangen":5,"hals":5},wb:18.5,wpwb:17,lipkin:7.5,x1:3.5,x2:6.5,gezicht:17.5,gezichtX:16.5},
-  2027:{p:{"wb-verven":12,"wb-hars":15,"wb-ep":13,"wp-verven":12,"lash":40,"lash-v":45,"lip":8,"kin":9,"wangen":8,"hals":8},wb:22.5,wpwb:21,lipkin:15,x1:5,x2:9,fresh:33,lashbrow:65}
+  2027:{p:{"wb-verven":12,"wb-hars":15,"wb-ep":13,"wp-verven":12,"lash":40,"lash-v":45,"lip":8,"kin":8,"wangen":8,"hals":8},wb:22.5,wpwb:21,lipkin:null,gezichtWb:32.5,x1:5,x2:9,fresh:33,lashbrow:65}
 };
 const EXCL={"wb-hars":["wb-ep"],"wb-ep":["wb-hars"],"lash":["lash-v"],"lash-v":["lash","wp-verven"],"wp-verven":["lash-v"]};
 function priceFor(ids,date){
   const P=PRICES[(date||"")>="2027-01-01"?2027:2026];const s=new Set(ids);let lines=[];
   const take=(arr,n,p)=>{if(arr.every(i=>s.has(i))){arr.forEach(i=>s.delete(i));lines.push([n,p]);return true}return false};
   if(P.lashbrow)take(["lash-v","wb-hars","wb-verven"],"Lash & brow",P.lashbrow);
+  if(P.gezichtWb)take(["wb-hars","lip","kin","wangen","hals"],"Gezicht compleet harsen",P.gezichtWb);
   if(P.fresh)take(["wb-hars","wb-verven","wp-verven"],"Fresh look",P.fresh);
   take(["wb-hars","wb-verven"],"Combi wenkbrauwen harsen + verven",P.wb);
   take(["wp-verven","wb-verven"],"Combi wimpers + wenkbrauwen verven",P.wpwb);
@@ -343,7 +344,7 @@ function priceFor(ids,date){
   if(face.length===4&&P.gezicht)lines.push(other?["Extra gezicht compleet",P.gezichtX]:["Combi gezicht compleet",P.gezicht]);
   else{
     let rest=face;
-    if(rest.includes("lip")&&rest.includes("kin")){lines.push(other?["Extra bovenlip + kin",P.x2]:["Combi bovenlip + kin",P.lipkin]);rest=rest.filter(i=>i!=="lip"&&i!=="kin")}
+    if(rest.includes("lip")&&rest.includes("kin")&&(other||P.lipkin)){lines.push(other?["Extra bovenlip + kin",P.x2]:["Combi bovenlip + kin",P.lipkin]);rest=rest.filter(i=>i!=="lip"&&i!=="kin")}
     rest.forEach(i=>lines.push(other?["Extra "+NAME[i].toLowerCase(),P.x1]:[NAME[i],pp(i)]));
   }
   return {lines,total:lines.reduce((a,l)=>a+l[1],0),year:P.lashbrow?2027:2026};
