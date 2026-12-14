@@ -16,7 +16,7 @@ herinneringen (WhatsApp-tekst en agenda-melding via .ics), prijsopgaves voor kla
 - Inloggen via Supabase Auth (e-mail + wachtwoord). Alleen e-mailadressen in tabel `public.toegang` mogen data zien (RLS).
 - De Supabase-URL en de **publishable** key staan bovenin `index.html` (CFG_URL / CFG_KEY). Die mogen openbaar zijn.
   Zet NOOIT de secret/service_role key of het databasewachtwoord in deze repo.
-- Prijzen: `PRICES` in index.html. Tot en met 31 mei 2027 gelden de prijzen van 2026, vanaf 1 juni 2027 de nieuwe.
+- Prijzen: `PRICES` in index.html. Tot en met 31 december 2026 gelden de prijzen van 2026, vanaf 1 januari 2027 de nieuwe.
 
 ## Online zetten
 Netlify is gekoppeld aan deze GitHub-repo. Elke push naar `main` zet de app automatisch online
