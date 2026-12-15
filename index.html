@@ -263,6 +263,7 @@ body.priv .meter i{display:none}
 @media (max-width:560px){.mgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (min-width:761px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
+.pay{font-weight:600;color:var(--ink)}
 /* Online agenda */
 .newreq{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
 .hasnew{position:relative}
@@ -444,6 +445,8 @@ function vOverzicht(){
         <div><span>Uitgaven</span><b class="num">${eur(o)}</b><small>${o?"materiaal e.d.":"geen"}</small></div>
         <div><span>Winst</span><b class="num">${eur(inM-o)}</b><small>${[tip?eur(tip)+" fooi":"",bn?eur(bn)+" bonnen":""].filter(Boolean).join(" · ")||"&nbsp;"}</small></div>
       </div>
+      ${(()=>{const c=ti.filter(t=>t.pay==="contant").reduce((a,t)=>a+(t.amount||0),0),k=ti.filter(t=>t.pay==="tikkie").reduce((a,t)=>a+(t.amount||0),0),o=ti.filter(t=>!t.pay&&!t.bon).length;
+        return c||k?`<p class="note" style="margin:0">Betaald: contant <b>${eur(c)}</b> · Tikkie <b>${eur(k)}</b>${o?` · ${o} zonder betaalwijze`:""}</p>`:""})()}
       ${(()=>{const lst=T.filter(t=>(t.kind==="in"||t.kind==="noshow")&&(t.date||"").slice(0,7)===m).sort((a,b)=>(a.date||"").localeCompare(b.date||"")||(a.created||"").localeCompare(b.created||""));
         const names=new Set(lst.filter(t=>t.kind==="in").map(t=>slug(t.client||"")));
         return lst.length?`<div class="grp" style="margin:6px 0 0">Wie er was · ${names.size} klant${names.size===1?"":"en"}</div><div class="list">${lst.map(t=>t.kind==="noshow"?`<div class="item" style="cursor:default"><span class="av out">!</span><span><strong>${esc(t.client||"")}</strong><small>${dShort(t.date)} · niet komen opdagen</small></span><span></span></div>`:rowTx(t)).join("")}</div>`:`<p class="note">${m>thisM?"Nog geen behandelingen, alleen geplande afspraken.":"Geen behandelingen in deze maand."}</p>`})()}
@@ -571,7 +574,7 @@ function buildExport(){
   const inc=income(),out=expenses(),bon=B.map(b=>({date:b.sold||"",amount:b.amount||0}));const sumY=(arr,yy)=>arr.filter(t=>(t.date||"").startsWith(yy)).reduce((a,t)=>a+(t.amount||0),0);
   const years=[...new Set([...inc,...bon,...out].map(t=>(t.date||"").slice(0,4)).filter(Boolean))].sort();
   return makeXlsx([
-    {name:"Behandelingen",widths:[12,26,42,12,10,44,12],rows:[["Datum","Klant","Behandeling","Prijs (€)","Fooi (€)","Notitie","Cadeaubon"],...T.filter(t=>t.kind==="in"||t.kind==="noshow").sort(bySort).map(t=>[nl(t.date),t.client||"",t.kind==="noshow"?"Niet komen opdagen":t.desc||"",t.amount||0,t.tip||"",t.note||"",t.bon||""])]},
+    {name:"Behandelingen",widths:[12,26,42,12,10,14,44,12],rows:[["Datum","Klant","Behandeling","Prijs (€)","Fooi (€)","Betaald met","Notitie","Cadeaubon"],...T.filter(t=>t.kind==="in"||t.kind==="noshow").sort(bySort).map(t=>[nl(t.date),t.client||"",t.kind==="noshow"?"Niet komen opdagen":t.desc||"",t.amount||0,t.tip||"",PAYN[t.pay]||"",t.note||"",t.bon||""])]},
     {name:"Uitgaven",widths:[12,30,14,12,30],rows:[["Datum","Omschrijving","Categorie","Bedrag (€)","Notitie"],...T.filter(t=>t.kind==="out").sort(bySort).map(t=>[nl(t.date)||"onbekend",t.desc||"",t.cat||"",t.amount||0,t.note||""])]},
     {name:"Cadeaubonnen",widths:[12,12,12,13,12,22,22,30],rows:[["Code","Verkocht op","Waarde (€)","Gebruikt (€)","Saldo (€)","Gekocht door","Voor","Notitie"],...B.slice().sort((a,b)=>(a.sold||"").localeCompare(b.sold||"")).map(b=>[b.code,nl(b.sold),b.amount||0,bonUsed(b),bonBal(b),b.buyer||"",b.recipient||"",b.note||""])]},
     {name:"Jaaroverzicht",widths:[24,18,18,18,14,12],rows:[["Jaar","Behandelingen (€)","Cadeaubonnen (€)","Totale omzet (€)","Uitgaven (€)","Winst (€)"],...years.map(y=>{const a=sumY(inc,y),b=sumY(bon,y),u=sumY(out,y);return [y,a,b,a+b,u,a+b-u]}),["Uitgaven zonder datum","","","",out.filter(t=>!t.date).reduce((a,t)=>a+(t.amount||0),0),""]]}
@@ -585,9 +588,10 @@ async function exportXlsx(btn){
     const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast("Excel-bestand gedownload");
   }catch(e){if(!(e&&e.name==="AbortError"))toast("Het Excel-bestand opslaan lukte niet. Probeer het opnieuw.")}
 }
+const PAYN={contant:"Contant",tikkie:"Tikkie"};
 function rowTx(t){
   const out=t.kind==="out";
-  return `<button class="item" data-tx="${t.id}"><span class="av ${out?"out":""}">${out?"−":esc(ini(t.client))}</span><span><strong>${esc(out?t.desc:t.client)}</strong><small>${dShort(t.date)} · ${esc(out?(t.cat||"Uitgave"):t.desc||"")}</small></span><span style="display:grid;justify-items:end"><span class="amt ${out?"out":""}">${out?"−":""}${eur(t.amount||0)}</span>${!out&&t.tip?`<span class="note" style="white-space:nowrap">+ ${eur(t.tip)} fooi</span>`:""}</span></button>`;
+  return `<button class="item" data-tx="${t.id}"><span class="av ${out?"out":""}">${out?"−":esc(ini(t.client))}</span><span><strong>${esc(out?t.desc:t.client)}</strong><small>${dShort(t.date)} · ${esc(out?(t.cat||"Uitgave"):t.desc||"")}${!out&&PAYN[t.pay]?` · <b class="pay">${PAYN[t.pay]}</b>`:""}</small></span><span style="display:grid;justify-items:end"><span class="amt ${out?"out":""}">${out?"−":""}${eur(t.amount||0)}</span>${!out&&t.tip?`<span class="note" style="white-space:nowrap">+ ${eur(t.tip)} fooi</span>`:""}</span></button>`;
 }
 function vKlanten(){
   const sorters={recent:(a,b)=>(b.last||"").localeCompare(a.last||""),vaakst:(a,b)=>b.visits-a.visits||b.total-a.total,omzet:(a,b)=>b.total-a.total||b.visits-a.visits};
@@ -895,6 +899,7 @@ function openTx(t,preset){
         <div class="row2"><label class="f"><span>Datum</span><input id="t-date" type="date" value="${esc(s.date)}"></label><label class="f"><span>Prijs behandeling</span><input id="t-amt" inputmode="decimal" placeholder="0,00" value="${s.amount===""?"":String(s.amount).replace(".",",")}"></label></div>
         <label class="f"><span>Ontvangen van klant (optioneel)</span><input id="t-recv" inputmode="decimal" placeholder="Bijv. 25,00" value="${esc(String(s.recv||"").replace(".",","))}"></label>
         <p class="note" id="t-tipcalc" style="margin-top:-6px">${tipCalc(s)}</p>
+        <div class="f"><span>Betaald met</span><div class="seg" role="group" aria-label="Betaald met"><button type="button" data-pay="contant" aria-pressed="${s.pay==="contant"}">Contant</button><button type="button" data-pay="tikkie" aria-pressed="${s.pay==="tikkie"}">Tikkie</button></div></div>
         ${s.items.length?`<div class="sum"><span>Prijslijst ${pr.year}: <b>${eurRaw(pr.total)}</b>${pr.lines.length>1?" · "+pr.lines.map(l=>esc(l[0])).join(", "):""}</span>${Number(String(s.amount).replace(",","."))!==pr.total?`<button id="useP">Gebruik</button>`:""}</div>`:""}
         <label class="f"><span>Notitie (kleur, bijzonderheden)</span><input id="t-note" placeholder="Bijv. lichtbruin + puntje donkerbruin" value="${esc(s.note)}"></label>`
       :`
@@ -909,6 +914,7 @@ function openTx(t,preset){
     const g=id=>document.getElementById(id);
     const sync=()=>{["client","desc","date","note"].forEach(k=>{const el=g("t-"+k);if(el)s[k]=el.value});const a=g("t-amt");if(a)s.amount=a.value;const rv=g("t-recv");if(rv)s.recv=rv.value};
     sheet.querySelectorAll("[data-kind]").forEach(b=>b.onclick=()=>{sync();s.kind=b.dataset.kind;draw()});
+    sheet.querySelectorAll("[data-pay]").forEach(b=>b.onclick=()=>{s.pay=s.pay===b.dataset.pay?"":b.dataset.pay;sheet.querySelectorAll("[data-pay]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.pay===s.pay))});
     sheet.querySelectorAll("[data-it]").forEach(b=>b.onclick=()=>{sync();const k=b.dataset.it;
       if(s.items.includes(k))s.items=s.items.filter(i=>i!==k);else{s.items=s.items.filter(i=>!(EXCL[k]||[]).includes(i));s.items.push(k)}
       s.desc=cap(priceFor(s.items,s.priceDate||s.date).lines.map(l=>l[0].replace(/^(Combi|Extra) /,"")).join(" + "));draw()});
@@ -937,6 +943,8 @@ function openTx(t,preset){
       const body={kind:s.kind,date:s.date||"",client:s.kind==="in"?s.client.trim():"",desc:s.desc.trim(),note:s.note.trim(),amount:Math.round(a*100)/100,items:s.kind==="in"?s.items:[],created:edit?(t.created||new Date().toISOString()):new Date().toISOString()};
       if(s.kind==="out")body.cat=s.cat;
       if(tp>0)body.tip=Math.round(tp*100)/100;
+      if(s.kind==="in"&&s.pay)body.pay=s.pay;
+      if(edit){["bon","bonAmount"].forEach(k=>{if(t[k]!=null)body[k]=t[k]})}
       const btn=g("t-save");btn.disabled=true;
       try{
         if(edit)await db.collection("tx").doc(t.id).set(body);else await db.collection("tx").add(body);
