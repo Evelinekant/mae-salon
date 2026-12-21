@@ -667,6 +667,17 @@ a.tc-ba:hover .tc-badge{background:rgba(20,16,13,.92)}
 @media (max-width:960px){.bookgrid{grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr)!important}}
 @media (max-width:700px){.bookgrid{grid-template-columns:1fr!important}}
 @media (max-width:560px){.vidtag{display:none}}
+/* voor & na naast elkaar */
+.bagrid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 28px}
+.ba2{margin:0}
+.ba2-row{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ba2-row div{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:4/5;border:1px solid var(--line)}
+.ba2-row img{width:100%;height:100%;object-fit:cover;display:block}
+.ba2-row span{position:absolute;top:10px;left:10px;background:rgba(20,16,13,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:var(--cream);font-size:10px;letter-spacing:.18em;text-transform:uppercase;padding:5px 10px;border-radius:999px}
+.ba2-row div:last-child span{background:var(--cream);color:var(--paper-ink)}
+.ba2 figcaption{margin-top:12px}
+.ba2 figcaption b{font-family:var(--display);font-style:italic;font-weight:400;font-size:22px}
+@media (max-width:820px){.bagrid2{grid-template-columns:1fr;gap:30px}}
 /* salon video */
 .salongrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:80px;align-items:center}
 @media (max-width:900px){.salongrid{grid-template-columns:1fr;gap:44px}}
@@ -814,14 +825,14 @@ a.tc-ba:hover .tc-badge{background:rgba(20,16,13,.92)}
 <section class="sec results" id="resultaten"><div class="wrap">
   <div class="sec-head reveal">
     <div><span class="eyebrow">Voor &amp; na</span><h2 class="h2">Zie het <em>verschil</em></h2></div>
-    <p class="lede">Een kleine verandering kan al een mooi verschil maken. Bekijk de resultaten van mijn behandelingen en schuif over de foto's om het verschil tussen voor en na te zien.</p>
+    <p class="lede">Een kleine verandering kan al een mooi verschil maken. Bekijk hieronder de resultaten van mijn behandelingen, voor en na.</p>
   </div>
-  <div class="bagrid">
-    <figure class="ba" style="--p:50%;--o:62% 52%"><div class="ba-frame"><img src="media/b20ae8c0.jpg" alt="Lashlift, na de behandeling"><div class="ba-before"><img src="media/52c32d1f.jpg" alt="Lashlift, voor de behandeling"></div><span class="ba-tag l">Voor</span><span class="ba-tag r">Na</span><span class="ba-handle" aria-hidden="true"></span><input type="range" min="0" max="100" value="50" aria-label="Schuif tussen voor en na: Lashlift"></div><figcaption><b>Lashlift</b><span>Zelfde klant, voor en na</span></figcaption></figure>
-    <figure class="ba" style="--p:50%;--o:12% 58%"><div class="ba-frame"><img src="media/1df508c8.jpg" alt="Wenkbrauwen &amp; wimpers, na de behandeling"><div class="ba-before"><img src="media/4056b3bb.jpg" alt="Wenkbrauwen &amp; wimpers, voor de behandeling"></div><span class="ba-tag l">Voor</span><span class="ba-tag r">Na</span><span class="ba-handle" aria-hidden="true"></span><input type="range" min="0" max="100" value="50" aria-label="Schuif tussen voor en na: Wenkbrauwen &amp; wimpers"></div><figcaption><b>Wenkbrauwen &amp; wimpers</b><span>Zelfde klant, voor en na</span></figcaption></figure>
-  <figure class="ba" style="--p:50%;--o:45% 45%"><div class="ba-frame"><img src="media/b08a6b6c.jpg" alt="Wenkbrauwen &amp; lashlift, na de behandeling"><div class="ba-before"><img src="media/0bee576f.jpg" alt="Wenkbrauwen &amp; lashlift, voor de behandeling"></div><span class="ba-tag l">Voor</span><span class="ba-tag r">Na</span><span class="ba-handle" aria-hidden="true"></span><input type="range" min="0" max="100" value="50" aria-label="Schuif tussen voor en na: Wenkbrauwen &amp; lashlift"></div><figcaption><b>Wenkbrauwen &amp; lashlift</b><span>Zelfde klant, voor en na</span></figcaption></figure>
-    <figure class="ba" style="--p:50%;--o:45% 47%"><div class="ba-frame"><img src="media/5557c4a6.jpg" alt="Wenkbrauwen &amp; lashlift, na de behandeling"><div class="ba-before"><img src="media/57b9b965.jpg" alt="Wenkbrauwen &amp; lashlift, voor de behandeling"></div><span class="ba-tag l">Voor</span><span class="ba-tag r">Na</span><span class="ba-handle" aria-hidden="true"></span><input type="range" min="0" max="100" value="50" aria-label="Schuif tussen voor en na: Wenkbrauwen &amp; lashlift"></div><figcaption><b>Wenkbrauwen &amp; lashlift</b><span>Zelfde klant, voor en na</span></figcaption></figure>
-    </div>
+  <div class="bagrid2">
+    <figure class="ba2 reveal"><div class="ba2-row"><div><img src="media/ba/52c32d1f.jpg" alt="Lashlift, voor de behandeling" loading="lazy"><span>Voor</span></div><div><img src="media/ba/b20ae8c0.jpg" alt="Lashlift, na de behandeling" loading="lazy"><span>Na</span></div></div><figcaption><b>Lashlift</b></figcaption></figure>
+    <figure class="ba2 reveal"><div class="ba2-row"><div><img src="media/ba/4056b3bb.jpg" alt="Wenkbrauwen &amp; wimpers, voor de behandeling" loading="lazy"><span>Voor</span></div><div><img src="media/ba/1df508c8.jpg" alt="Wenkbrauwen &amp; wimpers, na de behandeling" loading="lazy"><span>Na</span></div></div><figcaption><b>Wenkbrauwen &amp; wimpers</b></figcaption></figure>
+    <figure class="ba2 reveal"><div class="ba2-row"><div><img src="media/ba/0bee576f.jpg" alt="Wenkbrauwen &amp; lashlift, voor de behandeling" loading="lazy"><span>Voor</span></div><div><img src="media/ba/b08a6b6c.jpg" alt="Wenkbrauwen &amp; lashlift, na de behandeling" loading="lazy"><span>Na</span></div></div><figcaption><b>Wenkbrauwen &amp; lashlift</b></figcaption></figure>
+    <figure class="ba2 reveal"><div class="ba2-row"><div><img src="media/ba/57b9b965.jpg" alt="Wenkbrauwen &amp; lashlift, voor de behandeling" loading="lazy"><span>Voor</span></div><div><img src="media/ba/5557c4a6.jpg" alt="Wenkbrauwen &amp; lashlift, na de behandeling" loading="lazy"><span>Na</span></div></div><figcaption><b>Wenkbrauwen &amp; lashlift</b></figcaption></figure>
+  </div>
 </div></section>
 </div>
 
