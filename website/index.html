@@ -574,6 +574,17 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 .igp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
 .igp-grid span{aspect-ratio:4/5;background-size:cover;background-position:center}
 @media (max-width:820px){.portfolio{grid-template-columns:1fr;gap:32px}.igphone{margin:0 auto;width:min(280px,82vw)}}
+/* pagina's */
+[data-page][hidden]{display:none!important}
+nav a.on{color:var(--cream)!important}
+.teaser2{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center}
+.teaser2.rev{grid-template-columns:.8fr 1.2fr}
+.teaser2 .ba{margin:0}
+#home-over .arch{width:100%;max-width:340px;aspect-ratio:3/4;height:auto;justify-self:center}
+#home-over .arch img{width:100%;height:100%;object-fit:cover}
+.teaser2 .ba{max-width:420px;margin:0 auto}
+[data-page]:not([data-page="home"]) > section:first-child{padding-top:150px}
+@media (max-width:820px){.teaser2,.teaser2.rev{grid-template-columns:1fr;gap:34px}[data-page]:not([data-page="home"]) > section:first-child{padding-top:110px}}
 /* salon video */
 .salongrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:80px;align-items:center}
 @media (max-width:900px){.salongrid{grid-template-columns:1fr;gap:44px}}
@@ -599,11 +610,12 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
   <a class="brand" href="#top" aria-label="MAE Beauté, naar boven">
     <b>MAE</b><i>Beauté</i>
   </a>
-  <nav aria-label="Hoofdmenu"><a href="#behandelingen">Behandelingen</a><a href="#resultaten">Resultaten</a><a href="#prijzen">Prijzen</a><a href="#over">Over Eveline</a></nav>
+  <nav aria-label="Hoofdmenu"><a href="#top" data-nav="home">Home</a><a href="#resultaten" data-nav="resultaten">Resultaten</a><a href="#prijzen" data-nav="prijzen">Prijzen</a><a href="#over" data-nav="over">Over mij</a></nav>
   <a class="live" href="#boeken" id="navlive"><span class="pulse"></span><span>Agenda</span></a>
   <a class="btn" href="#boeken">Plan je afspraak</a>
 </div></header>
 
+<div data-page="home">
 <section class="hero" id="top"><div class="wrap">
   <div class="hero-copy">
     <span class="eyebrow">Schoonheidssalon in Rijswijk (Noord-Brabant)</span>
@@ -628,40 +640,8 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 </ul></div>
 </section>
 
-<div class="marquee" aria-hidden="true"><div>
-  <span>Wenkbrauwen</span><span>Lashlift</span><span>Wimpers verven</span><span>Harsen</span><span>Natuurlijke schoonheid</span><span>Persoonlijke aandacht</span>
-  <span>Wenkbrauwen</span><span>Lashlift</span><span>Wimpers verven</span><span>Harsen</span><span>Natuurlijke schoonheid</span><span>Persoonlijke aandacht</span>
-</div></div>
 
-<!-- VERHAAL -->
-<section class="sec story" id="over"><div class="wrap about">
-  <div class="arch reveal"><img src="media/eveline-hero.jpg" alt="Eveline, allround schoonheidsspecialiste niveau 4"></div>
-  <div class="reveal">
-    <h2 class="quote" style="font-size:clamp(28px,3vw,38px);margin:0 0 22px">Het gezicht achter MAE Beauté</h2>
-    <p class="body">Hey, ik ben Eveline! Ik ben gediplomeerd allround schoonheidsspecialiste niveau 4 en heb mijn opleiding gevolgd aan het Beauty College in Utrecht.</p>
-    <p class="body">Met veel plezier ontvang ik je in mijn eigen salon in Rijswijk, waar ik mij richt op wenkbrauwen, wimpers en ontharingsbehandelingen. Ik vind het belangrijk dat jij je op je gemak voelt en met een mooi, natuurlijk resultaat en een fijn gevoel naar huis gaat.</p>
-    <p class="body">De naam MAE heeft voor mij een bijzondere betekenis. Hij is samengesteld uit mijn drie doopnamen: Eveline, Maria en Anthonia. Dat maakt mijn salon nét dat beetje persoonlijker.</p>
-    <p class="body" style="color:var(--cream)">Ik hoop je snel te mogen ontvangen bij MAE Beauté!</p>
-    <div class="mae"><div><b>M</b><span>Maria</span></div><div><b>A</b><span>Anthonia</span></div><div><b>E</b><span>Eveline</span></div></div>
-  </div>
-</div></section>
 
-<!-- SALON -->
-<section class="sec salon" id="salon"><div class="wrap salongrid">
-  <div class="reveal">
-    <span class="eyebrow">Mijn salon</span>
-    <h2 class="h2">Een momentje <em>voor jezelf</em></h2>
-    <p class="lede" style="margin-top:24px">In mijn salon in Rijswijk (Noord-Brabant) draait het even helemaal om jou. Een fijne, rustige plek waar je jezelf kunt zijn, kunt ontspannen en waar ik alle tijd en aandacht voor je neem.</p>
-    <p class="lede" style="margin-top:14px">Ik vind het belangrijk dat je niet alleen blij bent met het resultaat, maar ook met een fijn gevoel naar huis gaat.</p>
-    <ul class="salonlist"><li>Een warme en vertrouwde sfeer</li><li>Alle tijd en persoonlijke aandacht</li><li>Behandelingen op afspraak</li></ul>
-    <a class="btn line" href="#boeken" style="margin-top:30px">Plan je afspraak <span class="arr">→</span></a>
-  </div>
-  <div class="salonvid reveal">
-    <video id="salonvideo" src="media/salon.mp4" poster="media/salon-poster.jpg" autoplay muted loop playsinline preload="auto" aria-label="Rondkijken in de behandelkamer van MAE Beauté"></video>
-    <button class="vidbtn" id="vidbtn" aria-label="Video pauzeren">Pauze</button>
-    <span class="vidtag">MAE Beauté · Rijswijk (N-Br)</span>
-  </div>
-</div></section>
 
 <!-- BEHANDELINGEN -->
 <section class="sec" id="behandelingen"><div class="wrap">
@@ -700,18 +680,31 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
   </div>
 </div></section>
 
-<!-- RESULTATEN -->
-<section class="sec results" id="resultaten"><div class="wrap">
-  <div class="sec-head reveal">
-    <div><span class="eyebrow">Voor &amp; na</span><h2 class="h2">Zie het <em>verschil</em></h2></div>
-    <p class="lede">Een kleine verandering kan al een mooi verschil maken. Bekijk de resultaten van mijn behandelingen en schuif over de foto's om het verschil tussen voor en na te zien.</p>
-  </div>
-  <div class="bagrid">
-    <figure class="ba" style="--p:50%;--o:62% 52%"><div class="ba-frame"><img src="media/b20ae8c0.jpg" alt="Lashlift, na de behandeling"><div class="ba-before"><img src="media/52c32d1f.jpg" alt="Lashlift, voor de behandeling"></div><span class="ba-tag l">Voor</span><span class="ba-tag r">Na</span><span class="ba-handle" aria-hidden="true"></span><input type="range" min="0" max="100" value="50" aria-label="Schuif tussen voor en na: Lashlift"></div><figcaption><b>Lashlift</b><span>Zelfde klant, voor en na</span></figcaption></figure>
-    <figure class="ba" style="--p:50%;--o:12% 58%"><div class="ba-frame"><img src="media/1df508c8.jpg" alt="Wenkbrauwen &amp; wimpers, na de behandeling"><div class="ba-before"><img src="media/4056b3bb.jpg" alt="Wenkbrauwen &amp; wimpers, voor de behandeling"></div><span class="ba-tag l">Voor</span><span class="ba-tag r">Na</span><span class="ba-handle" aria-hidden="true"></span><input type="range" min="0" max="100" value="50" aria-label="Schuif tussen voor en na: Wenkbrauwen &amp; wimpers"></div><figcaption><b>Wenkbrauwen &amp; wimpers</b><span>Zelfde klant, voor en na</span></figcaption></figure>
-  <figure class="ba" style="--p:50%;--o:45% 45%"><div class="ba-frame"><img src="media/b08a6b6c.jpg" alt="Wenkbrauwen &amp; lashlift, na de behandeling"><div class="ba-before"><img src="media/0bee576f.jpg" alt="Wenkbrauwen &amp; lashlift, voor de behandeling"></div><span class="ba-tag l">Voor</span><span class="ba-tag r">Na</span><span class="ba-handle" aria-hidden="true"></span><input type="range" min="0" max="100" value="50" aria-label="Schuif tussen voor en na: Wenkbrauwen &amp; lashlift"></div><figcaption><b>Wenkbrauwen &amp; lashlift</b><span>Zelfde klant, voor en na</span></figcaption></figure>
-    <figure class="ba" style="--p:50%;--o:45% 47%"><div class="ba-frame"><img src="media/5557c4a6.jpg" alt="Wenkbrauwen &amp; lashlift, na de behandeling"><div class="ba-before"><img src="media/57b9b965.jpg" alt="Wenkbrauwen &amp; lashlift, voor de behandeling"></div><span class="ba-tag l">Voor</span><span class="ba-tag r">Na</span><span class="ba-handle" aria-hidden="true"></span><input type="range" min="0" max="100" value="50" aria-label="Schuif tussen voor en na: Wenkbrauwen &amp; lashlift"></div><figcaption><b>Wenkbrauwen &amp; lashlift</b><span>Zelfde klant, voor en na</span></figcaption></figure>
-    </div>
+
+
+
+
+
+
+
+<!-- HOME: VOOR EN NA -->
+<section class="sec results" id="home-resultaat"><div class="wrap teaser2">
+  <div class="reveal"><span class="eyebrow">Voor &amp; na</span><h2 class="h2">Zie het <em>verschil</em></h2>
+    <p class="lede" style="margin-top:22px">Een kleine verandering kan al een mooi verschil maken. Schuif over de foto om het verschil tussen voor en na te zien.</p>
+    <a class="btn line" href="#resultaten" style="margin-top:28px">Bekijk alle resultaten <span class="arr">→</span></a></div>
+  <div class="reveal"><figure class="ba" style="--p:50%;--o:45% 45%"><div class="ba-frame"><img src="media/b08a6b6c.jpg" alt="Wenkbrauwen &amp; lashlift, na de behandeling"><div class="ba-before"><img src="media/0bee576f.jpg" alt="Wenkbrauwen &amp; lashlift, voor de behandeling"></div><span class="ba-tag l">Voor</span><span class="ba-tag r">Na</span><span class="ba-handle" aria-hidden="true"></span><input type="range" min="0" max="100" value="50" aria-label="Schuif tussen voor en na: Wenkbrauwen &amp; lashlift"></div><figcaption><b>Wenkbrauwen &amp; lashlift</b><span>Zelfde klant, voor en na</span></figcaption></figure></div>
+</div></section>
+
+<!-- HOME: OVER MIJ KORT -->
+<section class="sec" id="home-over"><div class="wrap teaser2 rev">
+  <div class="arch reveal"><img src="media/eveline-hero.jpg" alt="Eveline van MAE Beauté" loading="lazy"></div>
+  <div class="reveal"><span class="eyebrow">Over mij</span><h2 class="quote" style="font-size:clamp(28px,3vw,38px);margin:0 0 22px">Het gezicht achter MAE Beauté</h2>
+    <p class="body">Hey, ik ben Eveline! Ik ben gediplomeerd allround schoonheidsspecialiste niveau 4 en heb mijn opleiding gevolgd aan het Beauty College in Utrecht.</p>
+    <a class="btn line" href="#over" style="margin-top:26px">Lees meer over mij <span class="arr">→</span></a></div>
+</div></section>
+
+<!-- HOME: INSTAGRAM -->
+<section class="sec" id="home-insta"><div class="wrap">
   <div class="portfolio reveal" id="portfolio">
     <div class="ph"><div><h3 class="pf-title">Een kijkje in mijn werk</h3><p class="pf-text">Benieuwd naar meer resultaten? Op mijn Instagram deel ik regelmatig mijn behandelingen en geef ik je een kijkje achter de schermen bij MAE Beauté.</p></div><a href="https://www.instagram.com/maebeaute._/" class="ig">Volg mij op Instagram <span aria-hidden="true">→</span></a></div>
     <a class="igphone" href="https://www.instagram.com/maebeaute._/" target="_blank" rel="noopener" aria-label="Bekijk MAE Beauté op Instagram">
@@ -725,19 +718,25 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
   </div>
 </div></section>
 
-<!-- WERKWIJZE -->
-<section class="sec how"><div class="wrap">
-  <div class="sec-head reveal">
-    <div><span class="eyebrow">Zo werkt het</span><h2 class="h2">In drie <em>stappen</em></h2></div>
-    <p class="lede">Van boeken tot resultaat, zonder gedoe.</p>
-  </div>
-  <ol class="steps3">
-    <li class="reveal"><span>01</span><h3>Kies je moment</h3><p>Kies je behandeling en een vrije tijd in de online agenda. Je ziet meteen wat er nog kan.</p></li>
-    <li class="reveal"><span>02</span><h3>Eveline bevestigt</h3><p>Zij krijgt direct een melding en bevestigt je afspraak via WhatsApp.</p></li>
-    <li class="reveal"><span>03</span><h3>Ontspan en geniet</h3><p>Je krijgt alle aandacht in een rustige behandelkamer. Je betaalt in de salon.</p></li>
-  </ol>
-</div></section>
+</div><!-- /home -->
 
+<div data-page="resultaten" hidden>
+<!-- RESULTATEN -->
+<section class="sec results" id="resultaten"><div class="wrap">
+  <div class="sec-head reveal">
+    <div><span class="eyebrow">Voor &amp; na</span><h2 class="h2">Zie het <em>verschil</em></h2></div>
+    <p class="lede">Een kleine verandering kan al een mooi verschil maken. Bekijk de resultaten van mijn behandelingen en schuif over de foto's om het verschil tussen voor en na te zien.</p>
+  </div>
+  <div class="bagrid">
+    <figure class="ba" style="--p:50%;--o:62% 52%"><div class="ba-frame"><img src="media/b20ae8c0.jpg" alt="Lashlift, na de behandeling"><div class="ba-before"><img src="media/52c32d1f.jpg" alt="Lashlift, voor de behandeling"></div><span class="ba-tag l">Voor</span><span class="ba-tag r">Na</span><span class="ba-handle" aria-hidden="true"></span><input type="range" min="0" max="100" value="50" aria-label="Schuif tussen voor en na: Lashlift"></div><figcaption><b>Lashlift</b><span>Zelfde klant, voor en na</span></figcaption></figure>
+    <figure class="ba" style="--p:50%;--o:12% 58%"><div class="ba-frame"><img src="media/1df508c8.jpg" alt="Wenkbrauwen &amp; wimpers, na de behandeling"><div class="ba-before"><img src="media/4056b3bb.jpg" alt="Wenkbrauwen &amp; wimpers, voor de behandeling"></div><span class="ba-tag l">Voor</span><span class="ba-tag r">Na</span><span class="ba-handle" aria-hidden="true"></span><input type="range" min="0" max="100" value="50" aria-label="Schuif tussen voor en na: Wenkbrauwen &amp; wimpers"></div><figcaption><b>Wenkbrauwen &amp; wimpers</b><span>Zelfde klant, voor en na</span></figcaption></figure>
+  <figure class="ba" style="--p:50%;--o:45% 45%"><div class="ba-frame"><img src="media/b08a6b6c.jpg" alt="Wenkbrauwen &amp; lashlift, na de behandeling"><div class="ba-before"><img src="media/0bee576f.jpg" alt="Wenkbrauwen &amp; lashlift, voor de behandeling"></div><span class="ba-tag l">Voor</span><span class="ba-tag r">Na</span><span class="ba-handle" aria-hidden="true"></span><input type="range" min="0" max="100" value="50" aria-label="Schuif tussen voor en na: Wenkbrauwen &amp; lashlift"></div><figcaption><b>Wenkbrauwen &amp; lashlift</b><span>Zelfde klant, voor en na</span></figcaption></figure>
+    <figure class="ba" style="--p:50%;--o:45% 47%"><div class="ba-frame"><img src="media/5557c4a6.jpg" alt="Wenkbrauwen &amp; lashlift, na de behandeling"><div class="ba-before"><img src="media/57b9b965.jpg" alt="Wenkbrauwen &amp; lashlift, voor de behandeling"></div><span class="ba-tag l">Voor</span><span class="ba-tag r">Na</span><span class="ba-handle" aria-hidden="true"></span><input type="range" min="0" max="100" value="50" aria-label="Schuif tussen voor en na: Wenkbrauwen &amp; lashlift"></div><figcaption><b>Wenkbrauwen &amp; lashlift</b><span>Zelfde klant, voor en na</span></figcaption></figure>
+    </div>
+</div></section>
+</div>
+
+<div data-page="prijzen" hidden>
 <!-- PRIJZEN -->
 <section class="sec prices" id="prijzen"><div class="wrap">
   <div class="sec-head">
@@ -746,8 +745,41 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
   </div>
   <div class="plist" id="plist"></div>
 </div></section>
+</div>
 
+<div data-page="over" hidden>
+<!-- VERHAAL -->
+<section class="sec story" id="over"><div class="wrap about">
+  <div class="arch reveal"><img src="media/eveline-hero.jpg" alt="Eveline, allround schoonheidsspecialiste niveau 4"></div>
+  <div class="reveal">
+    <h2 class="quote" style="font-size:clamp(28px,3vw,38px);margin:0 0 22px">Het gezicht achter MAE Beauté</h2>
+    <p class="body">Hey, ik ben Eveline! Ik ben gediplomeerd allround schoonheidsspecialiste niveau 4 en heb mijn opleiding gevolgd aan het Beauty College in Utrecht.</p>
+    <p class="body">Met veel plezier ontvang ik je in mijn eigen salon in Rijswijk, waar ik mij richt op wenkbrauwen, wimpers en ontharingsbehandelingen. Ik vind het belangrijk dat jij je op je gemak voelt en met een mooi, natuurlijk resultaat en een fijn gevoel naar huis gaat.</p>
+    <p class="body">De naam MAE heeft voor mij een bijzondere betekenis. Hij is samengesteld uit mijn drie doopnamen: Eveline, Maria en Anthonia. Dat maakt mijn salon nét dat beetje persoonlijker.</p>
+    <p class="body" style="color:var(--cream)">Ik hoop je snel te mogen ontvangen bij MAE Beauté!</p>
+    <div class="mae"><div><b>M</b><span>Maria</span></div><div><b>A</b><span>Anthonia</span></div><div><b>E</b><span>Eveline</span></div></div>
+  </div>
+</div></section>
 
+<!-- SALON -->
+<section class="sec salon" id="salon"><div class="wrap salongrid">
+  <div class="reveal">
+    <span class="eyebrow">Mijn salon</span>
+    <h2 class="h2">Een momentje <em>voor jezelf</em></h2>
+    <p class="lede" style="margin-top:24px">In mijn salon in Rijswijk (Noord-Brabant) draait het even helemaal om jou. Een fijne, rustige plek waar je jezelf kunt zijn, kunt ontspannen en waar ik alle tijd en aandacht voor je neem.</p>
+    <p class="lede" style="margin-top:14px">Ik vind het belangrijk dat je niet alleen blij bent met het resultaat, maar ook met een fijn gevoel naar huis gaat.</p>
+    <ul class="salonlist"><li>Een warme en vertrouwde sfeer</li><li>Alle tijd en persoonlijke aandacht</li><li>Behandelingen op afspraak</li></ul>
+    <a class="btn line" href="#boeken" style="margin-top:30px">Plan je afspraak <span class="arr">→</span></a>
+  </div>
+  <div class="salonvid reveal">
+    <video id="salonvideo" src="media/salon.mp4" poster="media/salon-poster.jpg" autoplay muted loop playsinline preload="auto" aria-label="Rondkijken in de behandelkamer van MAE Beauté"></video>
+    <button class="vidbtn" id="vidbtn" aria-label="Video pauzeren">Pauze</button>
+    <span class="vidtag">MAE Beauté · Rijswijk (N-Br)</span>
+  </div>
+</div></section>
+</div>
+
+<div data-page="boeken" hidden>
 <!-- BOEKEN -->
 <section class="sec" id="boeken"><div class="wrap">
   <div class="sec-head">
@@ -760,7 +792,6 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
   </div>
 </div></section>
 
-
 <!-- FAQ -->
 <section class="sec faq"><div class="wrap faqgrid">
   <div class="reveal"><span class="eyebrow">Veelgestelde vragen</span><h2 class="h2">Goed om te <em>weten</em></h2><p class="lede" style="margin-top:20px">Staat je vraag er niet tussen? Stuur een berichtje via <a href="https://www.instagram.com/maebeaute._/">Instagram</a>.</p></div>
@@ -772,6 +803,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
     <details><summary>Kan ik behandelingen combineren?</summary><p>Ja. Kies in de prijslijst wat je wilt, dan rekent de site de combi-korting automatisch voor je uit.</p></details>
   </div>
 </div></section>
+</div>
 
 <footer class="foot"><div class="wrap">
   <div class="cta-end reveal"><p class="quote">Klaar voor jouw moment?</p><a class="btn" href="#boeken">Plan je afspraak <span class="arr">→</span></a></div>
@@ -1028,5 +1060,26 @@ setInterval(()=>{if(document.visibilityState==="visible")loadFree()},120000);
 
 
 
+<script>
+/* ---------- pagina's: Home, Resultaten, Prijzen, Over mij, Afspraak ---------- */
+(function(){
+  var vorige=null;
+  function route(){
+    var id=decodeURIComponent(location.hash.slice(1))||'top';
+    var el=document.getElementById(id);
+    var box=el&&el.closest('[data-page]');
+    var pg=box?box.dataset.page:'home';
+    document.querySelectorAll('[data-page]').forEach(function(d){d.hidden=d.dataset.page!==pg});
+    document.querySelectorAll('nav [data-nav]').forEach(function(a){a.classList.toggle('on',a.dataset.nav===pg)});
+    document.querySelectorAll('[data-page="'+pg+'"] .reveal').forEach(function(r){r.classList.add('in')});
+    var bovenaan=!el||id==='top'||(box&&box.firstElementChild&&box.querySelector('section')===el);
+    if(pg!==vorige||bovenaan){ if(bovenaan) window.scrollTo({top:0,behavior:'instant'}); else el.scrollIntoView({behavior:'instant'}); }
+    else el.scrollIntoView({behavior:'smooth'});
+    vorige=pg;
+  }
+  window.addEventListener('hashchange',route);
+  route();
+})();
+</script>
 </body>
 </html>
