@@ -638,9 +638,6 @@ a.tc-ba{display:block;position:relative;text-decoration:none}
 .tc-badge{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);white-space:nowrap;background:rgba(20,16,13,.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--cream);border:1px solid var(--line-2);border-radius:999px;padding:7px 14px;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;transition:background .3s}
 a.tc-ba:hover .tc-badge{background:rgba(20,16,13,.92)}
 /* afspraak plannen: beige, overzicht ernaast */
-.bookpaper{background:var(--paper);color:var(--paper-ink)}
-.bookpaper .eyebrow,.bookpaper .h2 em{color:#94795A}
-.bookpaper .lede{color:var(--paper-muted)}
 .bookpaper .bk{background:#F6F0E7;border:1px solid var(--paper-line);box-shadow:0 30px 60px -40px rgba(46,35,28,.35)}
 .bookpaper .bk .st .sh .mono{color:#94795A}
 .bookpaper .bk .st .sh a,.bookpaper .bk .st .sh button.link{color:#94795A}
@@ -663,7 +660,20 @@ a.tc-ba:hover .tc-badge{background:rgba(20,16,13,.92)}
 .bookpaper .fields input,.bookpaper .fields textarea,.bookpaper .fields select{background:#fff;border-color:var(--paper-line);color:var(--paper-ink)}
 .bookpaper .fields input::placeholder,.bookpaper .fields textarea::placeholder{color:#A8998A}
 .bookpaper .fields input:focus,.bookpaper .fields textarea:focus{border-color:#94795A}
-.bookpaper .summary{background:var(--paper-ink);border-color:var(--paper-ink);color:var(--cream);box-shadow:0 30px 60px -30px rgba(46,35,28,.5)}
+.bookpaper .bk,.bookpaper .summary{color:var(--paper-ink)}
+.bookpaper .summary{background:#F6F0E7;border:1px solid var(--paper-line);box-shadow:0 30px 60px -40px rgba(0,0,0,.5)}
+.bookpaper .summary .eyebrow{color:#94795A}
+.bookpaper .summary .sumrow{border-bottom-color:var(--paper-line)}
+.bookpaper .summary .sumrow span:first-child,.bookpaper .summary .note,.bookpaper .summary p{color:var(--paper-muted)}
+.bookpaper .summary .btn{background:var(--paper-ink);color:var(--cream)}
+.bookpaper .summary .btn:disabled{opacity:.3}
+.bookpaper .summary a{color:#94795A!important}
+.bookpaper .bk .done p,.bookpaper .bk .note{color:var(--paper-muted)}
+.bookpaper .bk .btn.line{color:var(--paper-ink);border-color:var(--paper-line)}
+.bookpaper .bk .steps div{color:var(--paper-muted)}
+.bookpaper .bk .steps div.on{color:var(--paper-ink)}
+.bookpaper .bk .empty a{color:#94795A!important}
+.bookpaper .pill.pending{color:#8A5F16;background:#EEDDBD}
 @media (max-width:960px){.bookgrid{grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr)!important}}
 @media (max-width:700px){.bookgrid{grid-template-columns:1fr!important}}
 /* salon video */
