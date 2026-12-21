@@ -700,7 +700,7 @@ a.tc-ba:hover .tc-badge{background:rgba(20,16,13,.92)}
 <section class="sec" id="behandelingen"><div class="wrap">
   <div class="sec-head reveal">
     <div><span class="eyebrow">Behandelingen</span><h2 class="h2">Mijn <em>behandelingen</em></h2></div>
-    <p class="lede">Of je nu komt voor mooie, verzorgde wenkbrauwen, een lashlift of het ontharen van je gezicht, ik help je graag! Samen kijken we naar wat het beste bij jou past. Wil je meerdere behandelingen combineren? Dan kun je gebruikmaken van mijn voordelige combibehandelingen.</p>
+    <p class="lede">Of je nu komt voor mooie, verzorgde wenkbrauwen, een lashlift of het ontharen van je gezicht, ik help je graag! Samen kijken we naar wat het beste bij jou past. Wil je meerdere behandelingen combineren? Dan kun je gebruikmaken van mijn voordelige combi deals.</p>
   </div>
   <div class="tcards">
     <article class="tcard reveal">
@@ -800,7 +800,7 @@ a.tc-ba:hover .tc-badge{background:rgba(20,16,13,.92)}
 <section class="sec prices" id="prijzen"><div class="wrap">
   <div class="sec-head">
     <div><span class="eyebrow">Prijslijst</span><h2 class="h2">Stel <em>samen</em></h2></div>
-    <p class="lede">Tik aan wat je wilt. Combi-deals en extra's worden automatisch voor je verrekend, zodat je altijd de laagste prijs betaalt.</p>
+    <p class="lede">Tik aan wat je wilt. Combi deals en extra's worden automatisch voor je verrekend, zodat je altijd de laagste prijs betaalt.</p>
   </div>
   <div class="plist" id="plist"></div>
 </div></section>
@@ -843,7 +843,7 @@ a.tc-ba:hover .tc-badge{background:rgba(20,16,13,.92)}
     <details><summary>Hoe weet ik dat mijn afspraak vaststaat?</summary><p>Na je aanvraag krijgt Eveline een melding. Zodra zij bevestigt, krijg je een WhatsApp-bericht met de bevestiging en het adres.</p></details>
     <details><summary>Hoe betaal ik?</summary><p>Je betaalt na de behandeling bij Eveline in de salon.</p></details>
     <details><summary>Wat is het verschil tussen een lashlift met en zonder verven?</summary><p>Bij een lashlift worden je eigen wimpers omhoog gezet. Met verven worden ze ook donkerder, zodat ze voller lijken. Zonder verven blijft je eigen kleur.</p></details>
-    <details><summary>Kan ik behandelingen combineren?</summary><p>Ja. Kies in de prijslijst wat je wilt, dan rekent de site de combi-korting automatisch voor je uit.</p></details>
+    <details><summary>Kan ik behandelingen combineren?</summary><p>Ja. Kies in de prijslijst wat je wilt, dan rekent de site de korting van de combi deals automatisch voor je uit.</p></details>
   </div>
 </div></section>
 </div>
@@ -1000,7 +1000,7 @@ function renderPrices(){
        <div class="prow info"><span class="box"></span><span class="nm">+ 1 zone harsen<small>bovenlip, kin, wangen of hals, bij een andere behandeling</small></span><span class="pr">€5</span></div>
        <div class="prow info"><span class="box"></span><span class="nm">+ Bovenlip + kin harsen<small>bij een andere behandeling</small></span><span class="pr">€7,50</span></div></div>
      <aside class="tray"><span class="k">Jouw selectie</span><h3>${cart.length?cart.length+" behandeling"+(cart.length>1?"en":""):"Nog niets gekozen"}</h3>
-       <div class="tlines">${c.lines.length?c.lines.map(l=>`<div><span>${l.n}</span><span>${eur(l.p)}</span></div>`).join(""):`<span class="tempty">Tik links een behandeling aan. Combi's rekenen we zelf uit.</span>`}</div>
+       <div class="tlines">${c.lines.length?c.lines.map(l=>`<div><span>${l.n}</span><span>${eur(l.p)}</span></div>`).join(""):`<span class="tempty">Tik links een behandeling aan. Combi deals rekenen we zelf uit.</span>`}</div>
        ${c.save>0?`<span class="save">Je bespaart ${eur(c.save)}</span>`:""}
        <div class="ttotal"><span class="k">Totaal</span><b>${eur(c.total)}</b></div>
        <a class="btn champ" href="#boeken" ${cart.length?"":'style="pointer-events:none;opacity:.35"'}>Plan je afspraak <span class="arr">→</span></a></aside>`;
@@ -1043,7 +1043,7 @@ function renderBook(){
   const times=!FREE?`<span class="empty">Vrije tijden laden…</span>`:!anyFree?`<span class="empty">Er zijn op dit moment geen vrije plekken. Kijk later nog eens, of stuur een berichtje via <a href="${IG}" style="color:var(--champ-2)">Instagram</a>.</span>`:draft.date?`<div class="times">${freeSlots(draft.date).map(t=>`<button class="tbtn" data-time="${t}" aria-pressed="${draft.time===t}">${t}</button>`).join("")}</div>`:`<span class="empty">Kies eerst een dag. De streepjes laten zien hoeveel plek er is.</span>`;
   const quick=Object.keys(T).map(id=>`<button class="qchip" data-q="${id}" aria-pressed="${cart.includes(id)}">${T[id].n} · ${eur(T[id].p)}</button>`).join("");
   bk.innerHTML=`
-    <div class="st"><div class="sh"><span class="mono">01</span><b>Behandeling</b><a href="#prijzen">Bekijk prijslijst en combi's</a></div><div class="qchips">${quick}</div></div>
+    <div class="st"><div class="sh"><span class="mono">01</span><b>Behandeling</b><a href="#prijzen">Bekijk prijslijst en combi deals</a></div><div class="qchips">${quick}</div></div>
     <div class="st"><div class="sh"><span class="mono">02</span><b>Dag</b></div><div class="cal">${wd}${cells}</div></div>
     <div class="st"><div class="sh"><span class="mono">03</span><b>Tijd</b></div>${times}</div>
     <div class="st"><div class="sh"><span class="mono">04</span><b>Jouw gegevens</b></div>
@@ -1058,7 +1058,7 @@ function renderBook(){
     <div class="sumrow"><span>Behandeling</span><span>${cart.length?labelOf(cart):"Nog kiezen"}</span></div>
     <div class="sumrow"><span>Dag</span><span>${draft.date?cap(fFull.format(parse(draft.date))):"Nog kiezen"}</span></div>
     <div class="sumrow"><span>Tijd</span><span class="mono">${draft.time||"--:--"}</span></div>
-    ${c.save>0?`<span class="save">Combi-korting: ${eur(c.save)}</span>`:""}
+    ${c.save>0?`<span class="save">Korting combi deal: ${eur(c.save)}</span>`:""}
     <button class="btn champ" id="submit" ${ready&&!sending?"":"disabled"}>${sending?"Versturen…":"Vraag afspraak aan"}</button>
     <p class="note">Je betaalt bij Eveline in de salon. Je naam en nummer gebruiken we alleen voor je afspraak.</p>`;
   bk.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>toggle(b.dataset.q));
