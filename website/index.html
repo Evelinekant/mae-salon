@@ -605,6 +605,19 @@ nav a.on{color:var(--cream)!important}
   .swipehint{display:block!important}
 }
 .swipehint{display:none;text-align:center;font-size:12px;color:var(--muted);margin-top:10px;letter-spacing:.04em}
+/* foto bovenaan: link naar Over mij */
+a.portrait{display:block;text-decoration:none;color:var(--cream)}
+.portrait .arch::after{background:linear-gradient(180deg,transparent 50%,rgba(22,16,12,.82))}
+.pt-cap{position:absolute;left:0;right:0;bottom:22px;z-index:2;text-align:center;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.pt-cap small{font-family:var(--display);font-style:italic;font-size:21px;color:var(--cream)}
+.pt-cap b{font-weight:400;font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--champ-2)}
+@media (max-width:900px){
+  .hero .wrap:not(.factswrap){gap:0}
+  .hero-copy{display:contents}
+  .hero-copy>*{order:3}
+  .hero-copy>.eyebrow,.hero-copy>.word,.hero-copy>.beaute{order:1}
+  .hero .portrait{order:2;width:100%;max-width:300px;justify-self:center;margin:26px 0 30px}
+}
 /* salon video */
 .salongrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:80px;align-items:center}
 @media (max-width:900px){.salongrid{grid-template-columns:1fr;gap:44px}}
@@ -649,9 +662,10 @@ nav a.on{color:var(--cream)!important}
     </div>
     <div class="slotcard" id="slotcard"></div>
   </div>
-  <div class="portrait">
+  <a class="portrait" href="#over" aria-label="Het gezicht achter MAE Beauté, lees meer over mij">
     <div class="arch"><img src="media/eveline-over.jpg" alt="Eveline in haar behandelkamer van MAE Beauté"></div>
-  </div>
+    <span class="pt-cap"><small>Het gezicht achter MAE Beauté</small><b>Lees meer over mij <span aria-hidden="true">→</span></b></span>
+  </a>
 </div>
 <div class="wrap factswrap"><ul class="facts" aria-label="Waarom MAE">
   <li><b>Gediplomeerd specialist</b><span>Allround schoonheidsspecialiste</span></li>
@@ -716,13 +730,6 @@ nav a.on{color:var(--cream)!important}
   <div class="reveal"><figure class="ba" style="--p:50%;--o:45% 45%"><div class="ba-frame"><img src="media/b08a6b6c.jpg" alt="Wenkbrauwen &amp; lashlift, na de behandeling"><div class="ba-before"><img src="media/0bee576f.jpg" alt="Wenkbrauwen &amp; lashlift, voor de behandeling"></div><span class="ba-tag l">Voor</span><span class="ba-tag r">Na</span><span class="ba-handle" aria-hidden="true"></span><input type="range" min="0" max="100" value="50" aria-label="Schuif tussen voor en na: Wenkbrauwen &amp; lashlift"></div><figcaption><b>Wenkbrauwen &amp; lashlift</b><span>Zelfde klant, voor en na</span></figcaption></figure></div>
 </div></section>
 
-<!-- HOME: OVER MIJ KORT -->
-<section class="sec" id="home-over"><div class="wrap teaser2 rev">
-  <div class="arch reveal"><img src="media/eveline-hero.jpg" alt="Eveline van MAE Beauté" loading="lazy"></div>
-  <div class="reveal"><span class="eyebrow">Over mij</span><h2 class="quote" style="font-size:clamp(28px,3vw,38px);margin:0 0 22px">Het gezicht achter MAE Beauté</h2>
-    <p class="body">Hey, ik ben Eveline! Ik ben gediplomeerd allround schoonheidsspecialiste niveau 4 en heb mijn opleiding gevolgd aan het Beauty College in Utrecht.</p>
-    <a class="btn line" href="#over" style="margin-top:26px">Lees meer over mij <span class="arr">→</span></a></div>
-</div></section>
 
 <!-- HOME: INSTAGRAM -->
 <section class="sec" id="home-insta"><div class="wrap">
