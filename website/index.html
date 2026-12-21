@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>MAE Beauté · Schoonheidssalon in Rijswijk (N-Br)</title>
+<meta name="claude:search" content="Website van een kleine schoonheidssalon met een donkere, warme uitstraling. Bezoekers bekijken behandelingen, voor-en-na resultaten en een prijslijst waarin ze zelf behandelingen kunnen samenstellen, en vragen een afspraak aan via een online agenda. Een salonsite met boekingsmodule.">
 <meta name="description" content="Wenkbrauwen, lashlift, wimpers verven en harsen door Eveline, allround schoonheidsspecialiste niveau 4. Rustig en persoonlijk in Rijswijk (Noord-Brabant). Boek online.">
 <meta name="theme-color" content="#16100C">
 <meta property="og:title" content="MAE Beauté · Schoonheidssalon in Rijswijk">
@@ -586,7 +587,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
     <div class="slotcard" id="slotcard"></div>
   </div>
   <div class="portrait">
-    <div class="arch"><img src="media/594833e7.jpg" alt="Eveline met haar diploma allround schoonheidsspecialiste"></div>
+    <div class="arch"><img src="media/eveline-portret.jpg" alt="Eveline in haar behandelkamer van MAE Beauté" style="object-position:40% 20%"></div>
     <svg class="ring" viewBox="0 0 200 200" aria-hidden="true">
       <defs><path id="ringpath" d="M100,100 m-68,0 a68,68 0 1,1 136,0 a68,68 0 1,1 -136,0"/></defs>
       <g class="spin"><text font-size="14" letter-spacing="6.4"><textPath href="#ringpath">MARIA · ANTHONIA · EVELINE · </textPath></text></g>
@@ -609,7 +610,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 
 <!-- VERHAAL -->
 <section class="sec story" id="over"><div class="wrap about">
-  <div class="arch reveal"><img src="media/2dddbf01.jpg" alt="MAE staat voor Maria, Anthonia en Eveline"></div>
+  <div class="arch reveal"><img src="media/eveline-closeup.jpg" alt="Eveline, allround schoonheidsspecialiste niveau 4" style="object-position:50% 25%"></div>
   <div class="reveal">
     <span class="eyebrow"><i>01</i>Het verhaal achter MAE</span>
     <p class="quote">Mijn naam, mijn verhaal, jouw natuurlijke schoonheid.</p>
@@ -646,7 +647,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
     <article class="tcard reveal">
       <div class="tc-img"><img src="media/b08a6b6c.jpg" alt="Gevormde en geverfde wenkbrauwen" loading="lazy"></div>
       <div class="tc-body">
-        <div class="tc-top"><h3>Wenkbrauwen</h3><span class="from">vanaf <b>€10</b></span></div>
+        <div class="tc-top"><h3>Wenkbrauwen</h3><span class="from">vanaf <b>€12</b></span></div>
         <p>Harsen, epileren en verven. Een vorm die past bij jouw gezicht, strak maar natuurlijk.</p>
         <ul><li>Verven</li><li>Harsen of epileren</li><li>Combi harsen + verven</li></ul>
         <a class="tc-link" href="#prijzen">Bekijk prijzen <span aria-hidden="true">→</span></a>
@@ -655,7 +656,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
     <article class="tcard reveal">
       <div class="tc-img"><img src="media/b20ae8c0.jpg" alt="Gelifte en geverfde wimpers" loading="lazy"></div>
       <div class="tc-body">
-        <div class="tc-top"><h3>Wimpers &amp; lashlift</h3><span class="from">vanaf <b>€9</b></span></div>
+        <div class="tc-top"><h3>Wimpers &amp; lashlift</h3><span class="from">vanaf <b>€12</b></span></div>
         <p>Je eigen wimpers mooi omhoog en donkerder. Open ogen, zonder extensions of mascara.</p>
         <ul><li>Wimpers verven</li><li>Lashlift zonder verven</li><li>Lashlift met verven</li></ul>
         <a class="tc-link" href="#prijzen">Bekijk prijzen <span aria-hidden="true">→</span></a>
@@ -664,9 +665,9 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
     <article class="tcard reveal">
       <div class="tc-img"><img src="media/cd05dd5f.jpg" alt="De behandelkamer van MAE Beauté" loading="lazy"></div>
       <div class="tc-body">
-        <div class="tc-top"><h3>Ontharen</h3><span class="from">vanaf <b>€5</b></span></div>
+        <div class="tc-top"><h3>Ontharen</h3><span class="from">vanaf <b>€8</b></span></div>
         <p>Bovenlip en kin met warme hars. Snel, netjes en ook los of als extra bij een andere behandeling.</p>
-        <ul><li>Bovenlip</li><li>Kin</li><li>Bovenlip + kin</li></ul>
+        <ul><li>Bovenlip, kin, wangen, hals</li><li>€8 per zone</li><li>Gezicht compleet harsen</li></ul>
         <a class="tc-link" href="#prijzen">Bekijk prijzen <span aria-hidden="true">→</span></a>
       </div>
     </article>
@@ -763,52 +764,66 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 
 
 <div class="lightbox" id="lb" hidden><img alt=""><button id="lbclose">Sluiten</button></div>
-<p class="scap" id="scap"></p><div class="sctrl"><button class="tog" id="s-day">1 dag van tevoren</button><button class="tog" id="s-hour">1 uur van tevoren</button><button class="tog" id="s-close">Sluiten</button></div></div>
 <div class="toast" id="toast" hidden></div>
 
 <script>
 /* ---------- verbinding met de agenda (alleen vrije tijden lezen + aanvraag sturen) ---------- */
 const API="https://veaoqkfdjkhqngllkfxw.supabase.co/rest/v1/rpc/";
 const KEY="sb_publishable_cqeNUocIj-nbV1km-DjkAA_xki2-vCO";
+/* Demo: buiten het echte webadres (bijv. als voorbeeld bij Claude) toont de agenda voorbeeldtijden en wordt er niets verstuurd. */
+const DEMO=!/(maebeaute|mae-beaute|netlify\.app)/.test(location.hostname);
+function demoSlots(){const out=[],t=new Date();t.setHours(0,0,0,0);for(let k=1;k<=DAYS;k++){const d=new Date(t);d.setDate(t.getDate()+k);const w=d.getDay();const ts=w===2||w===4?["18:00","19:00","20:00"]:w===6?["10:00","11:00","13:00","14:00","15:00"]:[];ts.forEach((x,j)=>{if((k*7+j*3)%5)out.push({datum:iso(d),tijd:x})})}return out}
 async function rpc(fn,body){
+  if(DEMO){await new Promise(r=>setTimeout(r,350));return fn==="mae_vrije_tijden"?demoSlots():"ok"}
   let r;try{r=await fetch(API+fn,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify(body||{})})}catch(e){throw new Error("netwerk")}
   const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}
   if(!r.ok)throw new Error((j&&j.message)||"server");
   return j;
 }
 
-/* ---------- prijzen ---------- */
+/* ---------- prijzen (vanaf 1 januari 2027, gelijk aan de MAE Salon-app) ---------- */
 const T={
-  "wb-verven":{n:"Wenkbrauwen verven",p:10,c:"Wenkbrauwen"},
-  "wb-hars":{n:"Wenkbrauwen harsen/epileren",p:12,c:"Wenkbrauwen",x:["wb-ep"]},
-  "wb-ep":{n:"Wenkbrauwen epileren",p:10,c:"Wenkbrauwen",x:["wb-hars"]},
-  "wp-verven":{n:"Wimpers verven",p:9,c:"Wimpers",x:["lash-v"]},
-  "lash":{n:"Lashlift zonder verven",p:35,c:"Wimpers",x:["lash-v"]},
-  "lash-v":{n:"Lashlift met verven",p:40,c:"Wimpers",x:["lash","wp-verven"]},
-  "lip":{n:"Bovenlip",p:5,c:"Ontharen (harsen)"},
-  "kin":{n:"Kin",p:7,c:"Ontharen (harsen)"}
+  "wb-verven":{n:"Wenkbrauwen verven",p:12,c:"Wenkbrauwen"},
+  "wb-hars":{n:"Wenkbrauwen harsen",p:15,c:"Wenkbrauwen",x:["wb-ep"]},
+  "wb-ep":{n:"Wenkbrauwen epileren",p:13,c:"Wenkbrauwen",x:["wb-hars"]},
+  "wp-verven":{n:"Wimpers verven",p:12,c:"Wimpers",x:["lash-v"]},
+  "lash":{n:"Lashlift zonder verven",p:40,c:"Wimpers",x:["lash-v"]},
+  "lash-v":{n:"Lashlift met verven",p:45,c:"Wimpers",x:["lash","wp-verven"]},
+  "lip":{n:"Bovenlip",p:8,c:"Ontharen (harsen)"},
+  "kin":{n:"Kin",p:8,c:"Ontharen (harsen)"},
+  "wangen":{n:"Wangen",p:8,c:"Ontharen (harsen)"},
+  "hals":{n:"Hals",p:8,c:"Ontharen (harsen)"}
 };
 const COMBI=[
-  {n:"Wenkbrauwen harsen + verven",p:18.5,ids:["wb-hars","wb-verven"]},
-  {n:"Wimpers + wenkbrauwen verven",p:17,ids:["wp-verven","wb-verven"]},
-  {n:"Bovenlip + kin harsen",p:7.5,ids:["lip","kin"]}
+  {n:"Wenkbrauwen harsen + verven",p:22.5,ids:["wb-hars","wb-verven"]},
+  {n:"Wimpers + wenkbrauwen verven",p:21,ids:["wp-verven","wb-verven"]},
+  {n:"Fresh look",d:"wenkbrauwen harsen + verven, wimpers verven",p:33,ids:["wb-hars","wb-verven","wp-verven"]},
+  {n:"Lash & brow",d:"lashlift met verven, wenkbrauwen harsen + verven",p:65,ids:["lash-v","wb-hars","wb-verven"]},
+  {n:"Gezicht compleet harsen",d:"wenkbrauwen, bovenlip, kin, wangen en hals",p:32.5,ids:["wb-hars","lip","kin","wangen","hals"]},
+  {n:"Gezicht compleet harsen + verven",d:"wenkbrauwen harsen + verven, bovenlip, kin, wangen en hals",p:39,ids:["wb-hars","wb-verven","lip","kin","wangen","hals"]}
 ];
+const X1=5,X2=7.5;
 const DAYS=28;
 const eur=n=>"€"+(Number.isInteger(n)?n:n.toFixed(2).replace(".",","));
 function calc(ids){
-  const rest=new Set(ids),lines=[];
-  const base=ids.reduce((s,i)=>s+T[i].p,0);
-  if(rest.has("wb-hars")&&rest.has("wb-verven")){lines.push({n:"Combi wenkbrauwen harsen + verven",p:18.5});rest.delete("wb-hars");rest.delete("wb-verven")}
-  if(rest.has("wp-verven")&&rest.has("wb-verven")){lines.push({n:"Combi wimpers + wenkbrauwen verven",p:17});rest.delete("wp-verven");rest.delete("wb-verven")}
-  const face=["lip","kin"].filter(i=>rest.has(i));face.forEach(i=>rest.delete(i));
-  Object.keys(T).filter(i=>rest.has(i)).forEach(i=>lines.push({n:T[i].n,p:T[i].p}));
-  const other=lines.length>0;
-  if(face.length===2)lines.push(other?{n:"Extra bovenlip + kin harsen",p:6.5}:{n:"Combi bovenlip + kin harsen",p:7.5});
-  else if(face.length===1)lines.push(other?{n:"Extra "+T[face[0]].n.toLowerCase()+" harsen",p:3.5}:{n:T[face[0]].n+" harsen",p:T[face[0]].p});
-  const total=lines.reduce((s,l)=>s+l.p,0);
+  const s=new Set(ids),lines=[];
+  const base=ids.reduce((a,i)=>a+T[i].p,0);
+  const take=(arr,n,p)=>{if(arr.every(i=>s.has(i))){arr.forEach(i=>s.delete(i));lines.push({n,p})}};
+  take(["lash-v","wb-hars","wb-verven"],"Lash & brow",65);
+  take(["wb-hars","wb-verven","lip","kin","wangen","hals"],"Gezicht compleet harsen + verven",39);
+  take(["wb-hars","lip","kin","wangen","hals"],"Gezicht compleet harsen",32.5);
+  take(["wb-hars","wb-verven","wp-verven"],"Fresh look",33);
+  take(["wb-hars","wb-verven"],"Combi wenkbrauwen harsen + verven",22.5);
+  take(["wp-verven","wb-verven"],"Combi wimpers + wenkbrauwen verven",21);
+  const face=["lip","kin","wangen","hals"].filter(i=>s.has(i));face.forEach(i=>s.delete(i));
+  Object.keys(T).filter(i=>s.has(i)).forEach(i=>lines.push({n:T[i].n,p:T[i].p}));
+  const other=lines.length>0;let rest=face;
+  if(other&&rest.includes("lip")&&rest.includes("kin")){lines.push({n:"Extra bovenlip + kin harsen",p:X2});rest=rest.filter(i=>i!=="lip"&&i!=="kin")}
+  rest.forEach(i=>lines.push(other?{n:"Extra "+T[i].n.toLowerCase()+" harsen",p:X1}:{n:T[i].n+" harsen",p:T[i].p}));
+  const total=lines.reduce((a,l)=>a+l.p,0);
   return {lines,total,save:Math.round((base-total)*100)/100};
 }
-const labelOf=ids=>calc(ids).lines.map(l=>l.n.replace(/^(Combi|Extra) /,"")).join(", ");
+const labelOf=ids=>{const t=calc(ids).lines.map(l=>l.n.replace(/^(Combi|Extra) /,"")).join(", ");return t.charAt(0).toUpperCase()+t.slice(1)};
 
 /* ---------- datums ---------- */
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
@@ -867,14 +882,14 @@ hero.addEventListener("pointermove",e=>{const r=hero.getBoundingClientRect();her
 function renderPrices(){
   const row=id=>`<button class="prow" data-id="${id}" aria-pressed="${cart.includes(id)}"><span class="box"></span><span class="nm">${T[id].n}</span><span class="pr">${eur(T[id].p)}</span></button>`;
   const cat=c=>`<div class="pcat">${c}</div>`+Object.keys(T).filter(i=>T[i].c===c).map(row).join("");
-  const combiRow=(cb,i)=>{const on=cb.ids.every(id=>cart.includes(id));return `<button class="prow" data-combi="${i}" aria-pressed="${on}"><span class="box"></span><span class="nm">${cb.n}<small>Los ${eur(cb.ids.reduce((s,id)=>s+T[id].p,0))}</small></span><span class="pr">${eur(cb.p)}</span></button>`};
+  const combiRow=(cb,i)=>{const on=cb.ids.every(id=>cart.includes(id));return `<button class="prow" data-combi="${i}" aria-pressed="${on}"><span class="box"></span><span class="nm">${esc(cb.n)}<small>${cb.d?esc(cb.d)+" · ":""}los ${eur(cb.ids.reduce((s,id)=>s+T[id].p,0))}</small></span><span class="pr">${eur(cb.p)}</span></button>`};
   const c=calc(cart);
   document.getElementById("plist").innerHTML=
     `<div class="pcol">${cat("Wenkbrauwen")}${cat("Wimpers")}</div>
      <div class="pcol">${cat("Ontharen (harsen)")}<div class="pcat">Combi deals</div>${COMBI.map(combiRow).join("")}
        <div class="pcat">Extra's bij de behandeling</div>
-       <div class="prow info"><span class="box"></span><span class="nm">+ Bovenlip/kin harsen<small>Automatisch bij een andere behandeling</small></span><span class="pr">€3,50</span></div>
-       <div class="prow info"><span class="box"></span><span class="nm">+ Bovenlip + kin harsen<small>Automatisch bij een andere behandeling</small></span><span class="pr">€6,50</span></div></div>
+       <div class="prow info"><span class="box"></span><span class="nm">+ 1 zone harsen<small>bovenlip, kin, wangen of hals, bij een andere behandeling</small></span><span class="pr">€5</span></div>
+       <div class="prow info"><span class="box"></span><span class="nm">+ Bovenlip + kin harsen<small>bij een andere behandeling</small></span><span class="pr">€7,50</span></div></div>
      <aside class="tray"><span class="k">Jouw selectie</span><h3>${cart.length?cart.length+" behandeling"+(cart.length>1?"en":""):"Nog niets gekozen"}</h3>
        <div class="tlines">${c.lines.length?c.lines.map(l=>`<div><span>${l.n}</span><span>${eur(l.p)}</span></div>`).join(""):`<span class="tempty">Tik links een behandeling aan. Combi's rekenen we zelf uit.</span>`}</div>
        ${c.save>0?`<span class="save">Je bespaart ${eur(c.save)}</span>`:""}
@@ -897,6 +912,7 @@ function renderBook(){
     bk.innerHTML=`<div class="done"><span class="pill pending">Aanvraag verstuurd</span>
       <h3>Dank je, ${esc(mine.name.split(" ")[0])}!</h3>
       <p>${esc(labelOf(mine.items))} op ${fFull.format(parse(mine.date))} om <span class="mono">${mine.time}</span>.</p>
+      ${DEMO?`<p class="note">Dit is een voorbeeld: er is niets verstuurd.</p>`:""}
       <div class="steps"><div class="on">Aanvraag ontvangen</div><div class="now">Eveline bekijkt je aanvraag</div><div>Je krijgt een WhatsApp-bericht op ${esc(mine.phone)} met de bevestiging en het adres</div></div>
       <button class="btn line" id="again">Nog een afspraak aanvragen</button></div>`;
     sum.innerHTML=`<span class="eyebrow">Jouw aanvraag</span><h3>${eur(calc(mine.items).total)}</h3><p class="note">Je betaalt bij Eveline in de salon. Iets wijzigen? Stuur een berichtje via <a href="${IG}" style="color:var(--champ-2)">Instagram</a>.</p>`;
