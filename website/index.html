@@ -568,7 +568,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
     <b>MAE</b><i>Beauté</i>
   </a>
   <nav aria-label="Hoofdmenu"><a href="#behandelingen">Behandelingen</a><a href="#resultaten">Resultaten</a><a href="#prijzen">Prijzen</a><a href="#over">Over Eveline</a></nav>
-  <a class="live" href="#boeken" id="navlive"><span class="pulse"></span><span>Live agenda</span></a>
+  <a class="live" href="#boeken" id="navlive"><span class="pulse"></span><span>Agenda</span></a>
   <a class="btn" href="#boeken">Boek nu</a>
 </div></header>
 
@@ -590,9 +590,9 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
   </div>
 </div>
 <div class="wrap factswrap"><ul class="facts" aria-label="Waarom MAE">
-  <li><b>Niveau 4</b><span>Allround schoonheidsspecialiste</span></li>
-  <li><b>Eigen behandelkamer</b><span>Rustig, privé, geen drukte</span></li>
-  <li><b>Online boeken</b><span>Live agenda, bevestiging via WhatsApp</span></li>
+  <li><b>Gediplomeerd specialist</b><span>Allround schoonheidsspecialiste</span></li>
+  <li><b>Persoonlijke aandacht</b><span>Een moment voor jezelf in alle rust</span></li>
+  <li><b>Eenvoudig online boeken</b><span>Plan je afspraak wanneer het jou uitkomt</span></li>
 </ul></div>
 </section>
 
@@ -620,7 +620,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
     <span class="eyebrow"><i>02</i>Mijn salon</span>
     <h2 class="h2">Welkom <em>binnen</em></h2>
     <p class="lede" style="margin-top:24px">Dit is mijn eigen behandelkamer in Rijswijk (Noord-Brabant). Warm licht, een comfortabele behandelstoel en vooral rust. Hier neem je even de tijd voor jezelf.</p>
-    <ul class="salonlist"><li>Privé, alleen jij en ik</li><li>Comfortabele behandelstoel</li><li>Op afspraak, via de live agenda</li></ul>
+    <ul class="salonlist"><li>Privé, alleen jij en ik</li><li>Comfortabele behandelstoel</li><li>Op afspraak, via de online agenda</li></ul>
     <a class="btn line" href="#boeken" style="margin-top:30px">Plan je bezoek <span class="arr">→</span></a>
   </div>
   <div class="salonvid reveal">
@@ -698,7 +698,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
     <p class="lede">Van boeken tot resultaat, zonder gedoe.</p>
   </div>
   <ol class="steps3">
-    <li class="reveal"><span>01</span><h3>Kies je moment</h3><p>Kies je behandeling en een vrije tijd in de live agenda. Je ziet meteen wat er nog kan.</p></li>
+    <li class="reveal"><span>01</span><h3>Kies je moment</h3><p>Kies je behandeling en een vrije tijd in de online agenda. Je ziet meteen wat er nog kan.</p></li>
     <li class="reveal"><span>02</span><h3>Eveline bevestigt</h3><p>Zij krijgt direct een melding en bevestigt je afspraak via WhatsApp.</p></li>
     <li class="reveal"><span>03</span><h3>Ontspan en geniet</h3><p>Je krijgt alle aandacht in een rustige behandelkamer. Je betaalt in de salon.</p></li>
   </ol>
@@ -717,7 +717,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 <!-- BOEKEN -->
 <section class="sec" id="boeken"><div class="wrap">
   <div class="sec-head">
-    <div><span class="eyebrow"><i>07</i>Online boeken · live agenda</span><h2 class="h2">Plan je <em>moment</em></h2></div>
+    <div><span class="eyebrow"><i>07</i>Online boeken</span><h2 class="h2">Plan je <em>moment</em></h2></div>
     <p class="lede">Je ziet direct wanneer Eveline plek heeft. Vraag je moment aan, dan bevestigt zij je afspraak via WhatsApp.</p>
   </div>
   <div class="bookgrid">
@@ -858,9 +858,9 @@ function renderCartAll(){renderPrices();renderBook();renderCartbar()}
 /* ---------- hero / nav ---------- */
 function renderLive(){
   const sc=document.getElementById("slotcard"),nl=document.querySelector("#navlive span:last-child");
-  if(!FREE){sc.innerHTML=loadErr?"":`<div class="ico">…</div><div><span class="k"><span class="pulse"></span>Live agenda</span><strong>Vrije plekken laden…</strong></div>`;nl.textContent="Live agenda";return}
+  if(!FREE){sc.innerHTML=loadErr?"":`<div class="ico">…</div><div><span class="k"><span class="pulse"></span>Agenda</span><strong>Vrije plekken laden…</strong></div>`;nl.textContent="Agenda";return}
   const f=firstFree();const week=days().slice(0,7).reduce((n,d)=>n+freeSlots(d).length,0);
-  if(!f){sc.innerHTML=`<div class="ico">—</div><div><span class="k"><span class="pulse"></span>Live agenda</span><strong>Even vol. Kijk snel weer.</strong></div>`;nl.textContent="Live agenda";return}
+  if(!f){sc.innerHTML=`<div class="ico">—</div><div><span class="k"><span class="pulse"></span>Agenda</span><strong>Even vol. Kijk snel weer.</strong></div>`;nl.textContent="Agenda";return}
   const dt=parse(f.date);
   sc.innerHTML=`<div class="ico"><span><small>${fMon.format(dt)}</small>${dt.getDate()}</span></div>
     <div><span class="k"><span class="pulse"></span>Eerstvolgende plek</span><strong>${cap(fDowL.format(dt))} · <span class="mono">${f.time}</span></strong><span style="font-size:13px;color:var(--muted)">${week} vrije plek${week===1?"":"ken"} deze week</span></div>
