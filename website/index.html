@@ -542,6 +542,15 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 @media (max-width:820px){.portfolio .gal{grid-template-columns:1fr 1fr}.portfolio .gal figure:last-child{grid-column:auto;aspect-ratio:4/5}.portfolio .gal figure:nth-child(3){margin-top:0}}
 .foot .btn{color:var(--paper-ink)}
 
+/* behandelkaarten: gelijke hoogte, titels op 1 regel, prijs beter leesbaar */
+.tcards{align-items:stretch}
+.tcard .tc-body{display:flex;flex-direction:column}
+.tc-top h3{font-size:clamp(24px,2.2vw,30px);white-space:nowrap}
+.tc-top .from{color:var(--cream)}
+.tc-top .from b{font-size:28px}
+.tc-body p{color:#D6C8B8}
+.tc-body .tc-link{margin-top:auto;align-self:flex-start}
+.tc-body ul{margin-bottom:10px}
 /* salon video */
 .salongrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:80px;align-items:center}
 @media (max-width:900px){.salongrid{grid-template-columns:1fr;gap:44px}}
@@ -634,16 +643,16 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 <!-- BEHANDELINGEN -->
 <section class="sec" id="behandelingen"><div class="wrap">
   <div class="sec-head reveal">
-    <div><span class="eyebrow">Behandelingen</span><h2 class="h2">Wat ik voor <em>je doe</em></h2></div>
-    <p class="lede">Drie specialiteiten, met aandacht uitgevoerd. Combineer je behandelingen, dan betaal je automatisch de voordeligste prijs.</p>
+    <div><span class="eyebrow">Behandelingen</span><h2 class="h2">Mijn <em>behandelingen</em></h2></div>
+    <p class="lede">Van verzorgde wenkbrauwen tot een mooie, open oogopslag. Ontdek mijn behandelingen en kies wat bij jou past. Wil je meerdere behandelingen combineren? Dan profiteer je van een voordelige combinatieprijs.</p>
   </div>
   <div class="tcards">
     <article class="tcard reveal">
       <div class="tc-img"><img src="media/b08a6b6c.jpg" alt="Gevormde en geverfde wenkbrauwen" loading="lazy"></div>
       <div class="tc-body">
         <div class="tc-top"><h3>Wenkbrauwen</h3><span class="from">vanaf <b>€12</b></span></div>
-        <p>Harsen, epileren en verven. Een vorm die past bij jouw gezicht, strak maar natuurlijk.</p>
-        <ul><li>Verven</li><li>Harsen of epileren</li><li>Combi harsen + verven</li></ul>
+        <p>Mooie, verzorgde wenkbrauwen die passen bij jouw gezicht. Samen kijken we naar de vorm en kleur die het beste bij jou passen, met een natuurlijk resultaat.</p>
+        <ul><li>Wenkbrauwen verven</li><li>Harsen of epileren</li><li>Harsen en verven</li></ul>
         <a class="tc-link" href="#prijzen">Bekijk prijzen <span aria-hidden="true">→</span></a>
       </div>
     </article>
@@ -651,7 +660,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
       <div class="tc-img"><img src="media/b20ae8c0.jpg" alt="Gelifte en geverfde wimpers" loading="lazy"></div>
       <div class="tc-body">
         <div class="tc-top"><h3>Wimpers &amp; lashlift</h3><span class="from">vanaf <b>€12</b></span></div>
-        <p>Je eigen wimpers mooi omhoog en donkerder. Open ogen, zonder extensions of mascara.</p>
+        <p>Laat je eigen wimpers extra mooi uitkomen. Van subtiel verven tot een prachtige lashlift voor een frisse, open oogopslag.</p>
         <ul><li>Wimpers verven</li><li>Lashlift zonder verven</li><li>Lashlift met verven</li></ul>
         <a class="tc-link" href="#prijzen">Bekijk prijzen <span aria-hidden="true">→</span></a>
       </div>
@@ -659,9 +668,9 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
     <article class="tcard reveal">
       <div class="tc-img"><img src="media/cd05dd5f.jpg" alt="De behandelkamer van MAE Beauté" loading="lazy"></div>
       <div class="tc-body">
-        <div class="tc-top"><h3>Ontharen</h3><span class="from">vanaf <b>€8</b></span></div>
-        <p>Bovenlip en kin met warme hars. Snel, netjes en ook los of als extra bij een andere behandeling.</p>
-        <ul><li>Bovenlip, kin, wangen, hals</li><li>€8 per zone</li><li>Gezicht compleet harsen</li></ul>
+        <div class="tc-top"><h3>Gezicht ontharen</h3><span class="from">vanaf <b>€8</b></span></div>
+        <p>Een gladde en verzorgde huid door het zorgvuldig verwijderen van ongewenste gezichtshaartjes met warme hars.</p>
+        <ul><li>Bovenlip, kin, wangen en hals</li><li>€8 per zone</li><li>Gezicht compleet harsen</li></ul>
         <a class="tc-link" href="#prijzen">Bekijk prijzen <span aria-hidden="true">→</span></a>
       </div>
     </article>
