@@ -585,6 +585,26 @@ nav a.on{color:var(--cream)!important}
 .teaser2 .ba{max-width:420px;margin:0 auto}
 [data-page]:not([data-page="home"]) > section:first-child{padding-top:150px}
 @media (max-width:820px){.teaser2,.teaser2.rev{grid-template-columns:1fr;gap:34px}[data-page]:not([data-page="home"]) > section:first-child{padding-top:110px}}
+/* mobiel: menubalk onderin + swipe-kaartjes */
+.tabbar{display:none}
+@media (max-width:1020px){
+  .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:60;background:rgba(20,16,13,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
+  .tabbar a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;color:var(--muted);text-decoration:none;font-size:10.5px;letter-spacing:.02em}
+  .tabbar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
+  .tabbar a.on{color:var(--cream)}
+  .tabbar a.tb-book{color:var(--champ-2)}
+  .tabbar a.tb-book.on{color:var(--cream)}
+  body{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
+  .cartbar{bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+  .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+}
+@media (max-width:760px){
+  .tcards{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;max-width:none!important;margin-inline:-28px!important;padding:4px 28px 10px;scrollbar-width:none}
+  .tcards::-webkit-scrollbar{display:none}
+  .tcard{flex:0 0 82%;scroll-snap-align:center}
+  .swipehint{display:block!important}
+}
+.swipehint{display:none;text-align:center;font-size:12px;color:var(--muted);margin-top:10px;letter-spacing:.04em}
 /* salon video */
 .salongrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:80px;align-items:center}
 @media (max-width:900px){.salongrid{grid-template-columns:1fr;gap:44px}}
@@ -678,6 +698,7 @@ nav a.on{color:var(--cream)!important}
       </div>
     </article>
   </div>
+  <p class="swipehint">Swipe voor meer behandelingen →</p>
 </div></section>
 
 
@@ -815,6 +836,13 @@ nav a.on{color:var(--cream)!important}
   </div>
 </div></footer>
 
+<nav class="tabbar" aria-label="Menu">
+  <a href="#top" data-nav="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg><span>Home</span></a>
+  <a href="#resultaten" data-nav="resultaten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM12 5v14"/></svg><span>Resultaten</span></a>
+  <a href="#prijzen" data-nav="prijzen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 12 4h8v8l-8 8zM16 8h.01"/></svg><span>Prijzen</span></a>
+  <a href="#over" data-nav="over"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg><span>Over mij</span></a>
+  <a href="#boeken" data-nav="boeken" class="tb-book"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14v14H5zM5 10h14M9 3v5M15 3v5"/></svg><span>Afspraak</span></a>
+</nav>
 <div class="cartbar" id="cartbar"></div>
 </div>
 
@@ -1070,7 +1098,7 @@ setInterval(()=>{if(document.visibilityState==="visible")loadFree()},120000);
     var box=el&&el.closest('[data-page]');
     var pg=box?box.dataset.page:'home';
     document.querySelectorAll('[data-page]').forEach(function(d){d.hidden=d.dataset.page!==pg});
-    document.querySelectorAll('nav [data-nav]').forEach(function(a){a.classList.toggle('on',a.dataset.nav===pg)});
+    document.querySelectorAll('[data-nav]').forEach(function(a){a.classList.toggle('on',a.dataset.nav===pg)});
     document.querySelectorAll('[data-page="'+pg+'"] .reveal').forEach(function(r){r.classList.add('in')});
     var bovenaan=!el||id==='top'||(box&&box.firstElementChild&&box.querySelector('section')===el);
     if(pg!==vorige||bovenaan){ if(bovenaan) window.scrollTo({top:0,behavior:'instant'}); else el.scrollIntoView({behavior:'instant'}); }
