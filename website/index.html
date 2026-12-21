@@ -633,6 +633,10 @@ a.portrait{display:block;text-decoration:none;color:var(--cream)}
 .igp-hl img{width:50px;height:50px;border-radius:50%;object-fit:cover;padding:2px;border:1px solid #dbdbdb;background:#fff}
 .igp-grid{gap:1.5px!important;border-top:1px solid #efefef;padding-top:1.5px}
 .igp-grid img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}
+/* behandelingen: foto naar voor & na */
+a.tc-ba{display:block;position:relative;text-decoration:none}
+.tc-badge{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);white-space:nowrap;background:rgba(20,16,13,.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--cream);border:1px solid var(--line-2);border-radius:999px;padding:7px 14px;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;transition:background .3s}
+a.tc-ba:hover .tc-badge{background:rgba(20,16,13,.92)}
 /* salon video */
 .salongrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:80px;align-items:center}
 @media (max-width:900px){.salongrid{grid-template-columns:1fr;gap:44px}}
@@ -700,7 +704,7 @@ a.portrait{display:block;text-decoration:none;color:var(--cream)}
   </div>
   <div class="tcards">
     <article class="tcard reveal">
-      <div class="tc-img"><img src="media/b08a6b6c.jpg" alt="Gevormde en geverfde wenkbrauwen" loading="lazy"></div>
+      <a class="tc-img tc-ba" href="#resultaten" aria-label="Bekijk voor en na foto's"><img src="media/b08a6b6c.jpg" alt="Gevormde en geverfde wenkbrauwen" loading="lazy"><span class="tc-badge">Bekijk voor &amp; na <span aria-hidden="true">→</span></span></a>
       <div class="tc-body">
         <div class="tc-top"><h3>Wenkbrauwen</h3><span class="from">vanaf <b>€12</b></span></div>
         <p>Mooie, verzorgde wenkbrauwen die passen bij jouw gezicht. Samen kijken we naar de vorm en kleur die het beste bij jou passen, met een natuurlijk resultaat.</p>
@@ -709,7 +713,7 @@ a.portrait{display:block;text-decoration:none;color:var(--cream)}
       </div>
     </article>
     <article class="tcard reveal">
-      <div class="tc-img"><img src="media/b20ae8c0.jpg" alt="Gelifte en geverfde wimpers" loading="lazy"></div>
+      <a class="tc-img tc-ba" href="#resultaten" aria-label="Bekijk voor en na foto's"><img src="media/b20ae8c0.jpg" alt="Gelifte en geverfde wimpers" loading="lazy"><span class="tc-badge">Bekijk voor &amp; na <span aria-hidden="true">→</span></span></a>
       <div class="tc-body">
         <div class="tc-top"><h3>Wimpers &amp; lashlift</h3><span class="from">vanaf <b>€12</b></span></div>
         <p>Laat je eigen wimpers extra mooi uitkomen. Van subtiel verven tot een prachtige lashlift voor een frisse, open oogopslag.</p>
@@ -754,13 +758,6 @@ a.portrait{display:block;text-decoration:none;color:var(--cream)}
   </div>
 </div></section>
 
-<!-- HOME: VOOR EN NA -->
-<section class="sec results" id="home-resultaat"><div class="wrap teaser2">
-  <div class="reveal"><span class="eyebrow">Voor &amp; na</span><h2 class="h2">Zie het <em>verschil</em></h2>
-    <p class="lede" style="margin-top:22px">Een kleine verandering kan al een mooi verschil maken. Schuif over de foto om het verschil tussen voor en na te zien.</p>
-    <a class="btn line" href="#resultaten" style="margin-top:28px">Bekijk alle resultaten <span class="arr">→</span></a></div>
-  <div class="reveal"><figure class="ba" style="--p:50%;--o:45% 45%"><div class="ba-frame"><img src="media/b08a6b6c.jpg" alt="Wenkbrauwen &amp; lashlift, na de behandeling"><div class="ba-before"><img src="media/0bee576f.jpg" alt="Wenkbrauwen &amp; lashlift, voor de behandeling"></div><span class="ba-tag l">Voor</span><span class="ba-tag r">Na</span><span class="ba-handle" aria-hidden="true"></span><input type="range" min="0" max="100" value="50" aria-label="Schuif tussen voor en na: Wenkbrauwen &amp; lashlift"></div><figcaption><b>Wenkbrauwen &amp; lashlift</b><span>Zelfde klant, voor en na</span></figcaption></figure></div>
-</div></section>
 
 
 <!-- HOME: INSTAGRAM -->
