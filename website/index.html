@@ -569,7 +569,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
   </a>
   <nav aria-label="Hoofdmenu"><a href="#behandelingen">Behandelingen</a><a href="#resultaten">Resultaten</a><a href="#prijzen">Prijzen</a><a href="#over">Over Eveline</a></nav>
   <a class="live" href="#boeken" id="navlive"><span class="pulse"></span><span>Agenda</span></a>
-  <a class="btn" href="#boeken">Boek nu</a>
+  <a class="btn" href="#boeken">Plan je afspraak</a>
 </div></header>
 
 <section class="hero" id="top"><div class="wrap">
@@ -618,10 +618,11 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 <section class="sec salon" id="salon"><div class="wrap salongrid">
   <div class="reveal">
     <span class="eyebrow">Mijn salon</span>
-    <h2 class="h2">Welkom <em>binnen</em></h2>
-    <p class="lede" style="margin-top:24px">Dit is mijn eigen behandelkamer in Rijswijk (Noord-Brabant). Warm licht, een comfortabele behandelstoel en vooral rust. Hier neem je even de tijd voor jezelf.</p>
-    <ul class="salonlist"><li>Privé, alleen jij en ik</li><li>Comfortabele behandelstoel</li><li>Op afspraak, via de online agenda</li></ul>
-    <a class="btn line" href="#boeken" style="margin-top:30px">Plan je bezoek <span class="arr">→</span></a>
+    <h2 class="h2">Een momentje <em>voor jezelf</em></h2>
+    <p class="lede" style="margin-top:24px">In mijn salon in Rijswijk (Noord-Brabant) draait het even helemaal om jou. Een fijne, rustige plek waar je jezelf kunt zijn, kunt ontspannen en waar ik alle tijd en aandacht voor je neem.</p>
+    <p class="lede" style="margin-top:14px">Ik vind het belangrijk dat je niet alleen blij bent met het resultaat, maar ook met een fijn gevoel naar huis gaat.</p>
+    <ul class="salonlist"><li>Een warme en vertrouwde sfeer</li><li>Alle tijd en persoonlijke aandacht</li><li>Behandelingen op afspraak</li></ul>
+    <a class="btn line" href="#boeken" style="margin-top:30px">Plan je afspraak <span class="arr">→</span></a>
   </div>
   <div class="salonvid reveal">
     <video id="salonvideo" src="media/salon.mp4" poster="media/salon-poster.jpg" autoplay muted loop playsinline preload="auto" aria-label="Rondkijken in de behandelkamer van MAE Beauté"></video>
@@ -717,7 +718,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 <!-- BOEKEN -->
 <section class="sec" id="boeken"><div class="wrap">
   <div class="sec-head">
-    <div><span class="eyebrow">Online boeken</span><h2 class="h2">Plan je <em>moment</em></h2></div>
+    <div><span class="eyebrow">Online boeken</span><h2 class="h2">Plan je <em>afspraak</em></h2></div>
     <p class="lede">Je ziet direct wanneer Eveline plek heeft. Vraag je moment aan, dan bevestigt zij je afspraak via WhatsApp.</p>
   </div>
   <div class="bookgrid">
@@ -887,14 +888,14 @@ function renderPrices(){
        <div class="tlines">${c.lines.length?c.lines.map(l=>`<div><span>${l.n}</span><span>${eur(l.p)}</span></div>`).join(""):`<span class="tempty">Tik links een behandeling aan. Combi's rekenen we zelf uit.</span>`}</div>
        ${c.save>0?`<span class="save">Je bespaart ${eur(c.save)}</span>`:""}
        <div class="ttotal"><span class="k">Totaal</span><b>${eur(c.total)}</b></div>
-       <a class="btn champ" href="#boeken" ${cart.length?"":'style="pointer-events:none;opacity:.35"'}>Kies je moment <span class="arr">→</span></a></aside>`;
+       <a class="btn champ" href="#boeken" ${cart.length?"":'style="pointer-events:none;opacity:.35"'}>Plan je afspraak <span class="arr">→</span></a></aside>`;
   document.querySelectorAll("#plist [data-id]").forEach(b=>b.onclick=()=>toggle(b.dataset.id));
   document.querySelectorAll("#plist [data-combi]").forEach(b=>b.onclick=()=>{const cb=COMBI[b.dataset.combi];if(cb.ids.every(id=>cart.includes(id))){cart=cart.filter(i=>!cb.ids.includes(i));renderCartAll()}else setCart(cb.ids)});
 }
 function renderCartbar(){
   const bar=document.getElementById("cartbar");const c=calc(cart);
   bar.classList.toggle("show",cart.length>0);
-  bar.innerHTML=`<div><span>${cart.length} gekozen${c.save>0?" · je bespaart "+eur(c.save):""}</span><br><b>${eur(c.total)}</b></div><a class="btn" href="#boeken">Kies moment</a>`;
+  bar.innerHTML=`<div><span>${cart.length} gekozen${c.save>0?" · je bespaart "+eur(c.save):""}</span><br><b>${eur(c.total)}</b></div><a class="btn" href="#boeken">Plan je afspraak</a>`;
 }
 
 /* ---------- boeken ---------- */
