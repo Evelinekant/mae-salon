@@ -276,6 +276,12 @@ body.priv .meter i{display:none}
 .tjs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
 .tjb{border:1px solid var(--line);border-radius:10px;padding:9px 0;font-size:13.5px;font-variant-numeric:tabular-nums;background:var(--bg);text-align:center}
 .tjb[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.tjn{margin-left:auto;font-size:12.5px;color:var(--muted)}
+.tjtog{border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13px;background:var(--bg);min-width:68px}
+.tjtog[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.tjopen{display:grid;grid-template-columns:1fr 1fr .8fr;gap:8px}
+.tjopen label{display:grid;gap:4px;font-size:12px;color:var(--muted)}
+.tjopen select,.tjopen input{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 8px;font-size:15px;background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums}
 .tjb.busy{background:var(--gold-soft);color:var(--muted);text-decoration:line-through;border-color:transparent}
 
 /* Niet inzoomen: geen zoom bij dubbeltik of bij typen in een veld */
@@ -999,7 +1005,12 @@ function openAppt(){
 }
 
 /* ---------- online boeken via de website ---------- */
-let TJ=new Set(),AV=[];
+let TJ=new Set(),AV=[],DG={};
+/* duur per behandeling in minuten (gelijk aan de website en supabase/online-boeken.sql) */
+const DUUR={"wb-verven":15,"wb-hars":20,"wb-ep":20,"wp-verven":15,"lash":45,"lash-v":60,"lip":10,"kin":10,"wangen":10,"hals":10};
+const duurVan=items=>{const m=(items||[]).reduce((a,i)=>a+(DUUR[i]||0),0);return m||60};
+const TOPT=(()=>{const o=[];for(let m=7*60;m<=22*60;m+=15)o.push(String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0"));return o})();
+const dayCount=d=>AV.filter(x=>x.status==="nieuw"&&x.date===d).length+A.filter(x=>x.date===d).length;
 const WSLOTS=["09:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00","17:00","18:00","19:00","20:00"];
 const WDAYS=35;
 const isoD=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
@@ -1014,32 +1025,36 @@ function slotBusy(d,t){
 function vOnline(){
   const srt=(a,b)=>((a.date||"")+(a.time||"")).localeCompare((b.date||"")+(b.time||""));
   const nw=AV.filter(a=>a.status==="nieuw").sort(srt);
-  const free=wDays().reduce((n,d)=>n+WSLOTS.filter(t=>TJ.has(d+" "+t)&&!slotBusy(d,t)).length,0);
+  const free=wDays().filter(d=>DG[d]&&!(DG[d].max&&dayCount(d)>=DG[d].max)).length;
   const row=a=>{const d=pd(a.date),pr=priceFor(a.items||[],a.date).total;return `<div class="appt"><div class="when"><small>${fDow.format(d)}</small><b>${d.getDate()}</b></div>
     <div style="min-width:0;display:grid;gap:2px"><strong>${esc(a.name)}</strong><span class="note">${esc(a.time)} · ${esc(itemsDesc(a.items))}${pr?" · "+eur(pr):""}</span>${a.note?`<span class="note" style="font-style:italic">“${esc(a.note)}”</span>`:""}</div>
     <div class="actions" style="justify-content:flex-end"><button class="mini" data-avno="${a.id}">Afwijzen</button><button class="mini dark" data-avok="${a.id}">Goedkeuren</button></div></div>`};
   return `<div class="card${nw.length?" newreq":""}"><div class="hd"><h2>Online agenda${nw.length?` <span class="chip no" style="vertical-align:2px">${nw.length} nieuw</span>`:""}</h2><button class="link" id="openTijden">Tijden</button></div>
-    ${nw.length?nw.map(row).join(""):`<p class="note">${free?`Er ${free===1?"staat 1 tijd":"staan "+free+" tijden"} open op je website. Aanvragen verschijnen hier.`:`Er staan nog geen tijden open op je website. Tik op <b>Tijden</b>.`}</p>`}
+    ${nw.length?nw.map(row).join(""):`<p class="note">${free?`Er ${free===1?"staat 1 dag":"staan "+free+" dagen"} open op je website. Aanvragen verschijnen hier.`:`Er staan nog geen tijden open op je website. Tik op <b>Tijden</b>.`}</p>`}
   </div>`;
 }
 function openTijden(){
   if(!db)return;
+  const sel=(id,v)=>`<select data-k="${id}">${TOPT.map(t=>`<option${t===v?" selected":""}>${t}</option>`).join("")}</select>`;
   function draw(){
     const ds=wDays();
-    openSheet(`<div class="sh"><h3 id="sheetTitle">Tijden open zetten</h3>${xBtn}</div>
-      <p class="note" style="margin-top:-8px">Tik een tijd aan om hem open (donker) of dicht te zetten. Alleen open tijden kunnen klanten op je website kiezen. Tijden met een afspraak of aanvraag zijn bezet.</p>
-      <div class="tj">${ds.map(d=>{const dt=pd(d);const n=WSLOTS.filter(t=>TJ.has(d+" "+t)).length;
-        return `<div class="tjrow${dt.getDay()===1?" wk":""}"><div class="tjd"><b>${cap(fDow.format(dt))} ${dt.getDate()} ${fM.format(dt)}</b>${n?`<button class="link" data-tjclr="${d}">dicht</button>`:""}</div><div class="tjs">${WSLOTS.map(t=>{const b=slotBusy(d,t);
-          if(b)return `<span class="tjb busy" title="${esc(b.name)}">${t}</span>`;
-          return `<button class="tjb" data-tj="${d} ${t}" aria-pressed="${TJ.has(d+" "+t)}">${t}</button>`}).join("")}</div></div>`}).join("")}</div>
+    openSheet(`<div class="sh"><h3 id="sheetTitle">Dagen open zetten</h3>${xBtn}</div>
+      <p class="note" style="margin-top:-8px">Zet een dag open en kies van hoe laat tot hoe laat. Klanten kunnen dan elk kwartier beginnen, zolang hun behandeling past en niet botst met een andere afspraak. Vul bij <b>Max.</b> in hoeveel klanten je die dag wilt. Leeg = geen maximum.</p>
+      <div class="tj">${ds.map(d=>{const dt=pd(d),g=DG[d],n=dayCount(d);
+        return `<div class="tjrow${dt.getDay()===1?" wk":""}" data-day="${d}"><div class="tjd"><b>${cap(fDow.format(dt))} ${dt.getDate()} ${fM.format(dt)}</b>
+          <span class="tjn">${[n?n+(n===1?" klant":" klanten"):"",g&&g.max?"max "+g.max:""].filter(Boolean).join(" · ")}</span>
+          <button class="tjtog" data-tog="${d}" aria-pressed="${!!g}">${g?"Open":"Dicht"}</button></div>
+          ${g?`<div class="tjopen"><label>Van ${sel("from",g.from)}</label><label>Tot ${sel("to",g.to)}</label><label>Max. <input data-k="max" type="number" inputmode="numeric" min="1" max="12" placeholder="geen" value="${g.max||""}"></label></div>`:""}</div>`}).join("")}</div>
       <div class="actions" style="margin-top:12px"><button class="btn" id="tj-done">Klaar</button></div>`);
-    sheet.querySelectorAll("[data-tj]").forEach(b=>b.onclick=async()=>{const id=b.dataset.tj,on=TJ.has(id);const [d,t]=id.split(" ");
-      on?TJ.delete(id):TJ.add(id);b.setAttribute("aria-pressed",!on);
-      try{on?await db.collection("tijden").doc(id).delete():await db.collection("tijden").doc(id).set({date:d,time:t})}
-      catch(e){on?TJ.add(id):TJ.delete(id);b.setAttribute("aria-pressed",on);toast("Opslaan lukte niet. Probeer het opnieuw.")}});
-    sheet.querySelectorAll("[data-tjclr]").forEach(b=>b.onclick=async()=>{const d=b.dataset.tjclr;const ids=WSLOTS.map(t=>d+" "+t).filter(id=>TJ.has(id));
-      ids.forEach(id=>TJ.delete(id));const y=sheet.scrollTop;draw();sheet.scrollTop=y;
-      try{for(const id of ids)await db.collection("tijden").doc(id).delete()}catch(e){toast("Niet alles is dichtgezet. Probeer het opnieuw.")}});
+    const redraw=()=>{const y=sheet.scrollTop;draw();sheet.scrollTop=y};
+    const save=async(d,v)=>{const old=DG[d];v?DG[d]=v:delete DG[d];redraw();
+      try{v?await db.collection("dagen").doc(d).set(v):await db.collection("dagen").doc(d).delete()}
+      catch(e){old?DG[d]=old:delete DG[d];redraw();toast("Opslaan lukte niet. Probeer het opnieuw.")}};
+    sheet.querySelectorAll("[data-tog]").forEach(b=>b.onclick=()=>{const d=b.dataset.tog;save(d,DG[d]?null:{date:d,from:"09:00",to:"17:00",max:null})});
+    sheet.querySelectorAll(".tjopen [data-k]").forEach(el=>el.onchange=()=>{const d=el.closest("[data-day]").dataset.day,g={...DG[d]};
+      if(el.dataset.k==="max"){const n=parseInt(el.value,10);g.max=n>0?Math.min(n,12):null}else g[el.dataset.k]=el.value;
+      if(g.from>=g.to){toast("De eindtijd moet na de begintijd liggen.");redraw();return}
+      save(d,g)});
     document.getElementById("tj-done").onclick=closeSheet;
   }
   draw();
@@ -1274,6 +1289,7 @@ async function start(){
     db.collection("klanten").onSnapshot(s=>{K={};s.docs.forEach(d=>K[d.id]=d.data());ready.kl=true;render()});
     db.collection("afspraken").onSnapshot(s=>{A=s.docs.map(d=>({id:d.id,...d.data()}));ready.afs=true;render()});
     db.collection("tijden").onSnapshot(s=>{TJ=new Set(s.docs.map(d=>d.id));render()});
+    db.collection("dagen").onSnapshot(s=>{DG={};s.docs.forEach(d=>{const v=d.data();if(v&&v.from&&v.to)DG[d.id]=v});render()});
     db.collection("aanvragen").onSnapshot(s=>{AV=s.docs.map(d=>({id:d.id,...d.data()}));render()});
     db.collection("bonnen").onSnapshot(s=>{B=s.docs.map(d=>({id:d.id,...d.data()}));ready.bon=true;render()});
     const refresh=()=>{if(document.visibilityState==="visible")db.load().catch(e=>{if(e.code==="login")showLogin("Je bent uitgelogd. Log opnieuw in.")})};

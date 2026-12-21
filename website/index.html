@@ -936,9 +936,13 @@ const API="https://veaoqkfdjkhqngllkfxw.supabase.co/rest/v1/rpc/";
 const KEY="sb_publishable_cqeNUocIj-nbV1km-DjkAA_xki2-vCO";
 /* Demo: buiten het echte webadres (bijv. als voorbeeld bij Claude) toont de agenda voorbeeldtijden en wordt er niets verstuurd. */
 const DEMO=!/(maebeaute|mae-beaute|netlify\.app)/.test(location.hostname);
-function demoSlots(){const out=[],t=new Date();t.setHours(0,0,0,0);for(let k=1;k<=DAYS;k++){const d=new Date(t);d.setDate(t.getDate()+k);const w=d.getDay();const ts=w===2||w===4?["18:00","19:00","20:00"]:w===6?["10:00","11:00","13:00","14:00","15:00"]:[];ts.forEach((x,j)=>{if((k*7+j*3)%5)out.push({datum:iso(d),tijd:x})})}return out}
+function demoSlots(){const out=[],t=new Date();t.setHours(0,0,0,0);for(let k=1;k<=DAYS;k++){const d=new Date(t);d.setDate(t.getDate()+k);const w=d.getDay();
+  if(w===2||w===4)out.push({datum:iso(d),van:"17:30",tot:"21:00",bezet:k%3?[]:[[1110,1170]],vol:false});
+  else if(w===6)out.push({datum:iso(d),van:"09:00",tot:"16:00",bezet:[[600,660]],vol:k>20});
+  else if(w===3&&k%2)out.push({datum:iso(d),van:"09:00",tot:"17:00",bezet:[],vol:false});}
+  return out}
 async function rpc(fn,body){
-  if(DEMO){await new Promise(r=>setTimeout(r,350));return fn==="mae_vrije_tijden"?demoSlots():"ok"}
+  if(DEMO){await new Promise(r=>setTimeout(r,350));return fn==="mae_agenda"?demoSlots():"ok"}
   let r;try{r=await fetch(API+fn,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify(body||{})})}catch(e){throw new Error("netwerk")}
   const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}
   if(!r.ok)throw new Error((j&&j.message)||"server");
@@ -967,6 +971,11 @@ const COMBI=[
   {n:"Gezicht compleet harsen + verven",d:"wenkbrauwen harsen + verven, bovenlip, kin, wangen en hals",p:39,ids:["wb-hars","wb-verven","lip","kin","wangen","hals"]}
 ];
 const X1=5,X2=7.5;
+/* duur per behandeling in minuten (gelijk aan de app en supabase/online-boeken.sql) */
+const DUUR={"wb-verven":15,"wb-hars":20,"wb-ep":20,"wp-verven":15,"lash":45,"lash-v":60,"lip":10,"kin":10,"wangen":10,"hals":10};
+const duur=ids=>ids.reduce((a,i)=>a+(DUUR[i]||0),0);
+const hm=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
+const mins=t=>{const[a,b]=t.split(":").map(Number);return a*60+b};
 const DAYS=28;
 const eur=n=>"€"+(Number.isInteger(n)?n:n.toFixed(2).replace(".",","));
 function calc(ids){
@@ -1001,17 +1010,21 @@ const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 /* ---------- status ---------- */
-let FREE=null,loadErr=false;                 // FREE: {"2026-12-12":["10:00","11:00"]}
+let FREE=null,loadErr=false;                 // FREE: {"2027-01-12":{van:"09:00",tot:"17:00",bezet:[[540,600]],vol:false}}
 let cart=[],draft={date:null,time:null,name:"",phone:"",note:""},sending=false;
 const LSK="mae-mijn-aanvraag";
 let mine=null;try{mine=JSON.parse(localStorage.getItem(LSK))}catch(e){}
 if(mine&&mine.date&&mine.date<iso(new Date()))mine=null;
 const saveMine=()=>{try{mine?localStorage.setItem(LSK,JSON.stringify(mine)):localStorage.removeItem(LSK)}catch(e){}};
 
-const freeSlots=ds=>(FREE&&FREE[ds])||[];
+function freeSlots(ds,ids){
+  const g=FREE&&FREE[ds];if(!g||g.vol)return [];
+  const d=duur(ids||cart)||15,a=mins(g.van),z=mins(g.tot),out=[];
+  for(let m=Math.ceil(a/15)*15;m+d<=z;m+=15){if(!g.bezet.some(([b,e])=>m<e&&b<m+d))out.push(hm(m))}
+  return out}
 function firstFree(){for(const d of days()){const f=freeSlots(d);if(f.length)return{date:d,time:f[0]}}return null}
 async function loadFree(){
-  try{const rows=await rpc("mae_vrije_tijden");const m={};(rows||[]).forEach(r=>{(m[r.datum]=m[r.datum]||[]).push(r.tijd)});Object.values(m).forEach(a=>a.sort());FREE=m;loadErr=false}
+  try{const rows=await rpc("mae_agenda");const m={};(rows||[]).forEach(r=>{m[r.datum]={van:r.van,tot:r.tot,bezet:Array.isArray(r.bezet)?r.bezet:[],vol:!!r.vol}});FREE=m;loadErr=false}
   catch(e){if(!FREE)loadErr=true}
   if(draft.date&&!freeSlots(draft.date).includes(draft.time))draft.time=null;
   renderLive();renderBook();
@@ -1030,11 +1043,11 @@ function renderCartAll(){renderPrices();renderBook();renderCartbar()}
 function renderLive(){
   const sc=document.getElementById("slotcard"),nl=document.querySelector("#navlive span:last-child");
   if(!FREE){sc.innerHTML=loadErr?"":`<div class="ico">…</div><div><span class="k"><span class="pulse"></span>Agenda</span><strong>Vrije plekken laden…</strong></div>`;nl.textContent="Agenda";return}
-  const f=firstFree();const week=days().slice(0,7).reduce((n,d)=>n+freeSlots(d).length,0);
+  const f=firstFree();const week=days().slice(0,7).filter(d=>freeSlots(d).length).length;
   if(!f){sc.innerHTML=`<div class="ico">—</div><div><span class="k"><span class="pulse"></span>Agenda</span><strong>Even vol. Kijk snel weer.</strong></div>`;nl.textContent="Agenda";return}
   const dt=parse(f.date);
   sc.innerHTML=`<div class="ico"><span><small>${fMon.format(dt)}</small>${dt.getDate()}</span></div>
-    <div><span class="k"><span class="pulse"></span>Eerstvolgende plek</span><strong>${cap(fDowL.format(dt))} · <span class="mono">${f.time}</span></strong><span style="font-size:13px;color:var(--muted)">${week} vrije plek${week===1?"":"ken"} deze week</span></div>
+    <div><span class="k"><span class="pulse"></span>Eerstvolgende plek</span><strong>${cap(fDowL.format(dt))} · <span class="mono">${f.time}</span></strong><span style="font-size:13px;color:var(--muted)">${week} ${week===1?"dag":"dagen"} vrij deze week</span></div>
     <button class="mini" id="grab">Pak deze plek</button>`;
   document.getElementById("grab").onclick=()=>{draft.date=f.date;draft.time=f.time;renderBook();if(location.hash==="#boeken")document.getElementById("boeken").scrollIntoView({behavior:"smooth"});else location.hash="boeken"};
   nl.textContent=`Vrij: ${fDow.format(dt)} ${f.time}`;
@@ -1092,15 +1105,16 @@ function renderBook(){
   const c=calc(cart);
   const ds=days();const first=parse(ds[0]);const lead=(first.getDay()+6)%7;
   const wd=["ma","di","wo","do","vr","za","zo"].map(d=>`<span class="wd">${d}</span>`).join("");
+  if(draft.date&&draft.time&&!freeSlots(draft.date).includes(draft.time))draft.time=null;
   const cells=Array(lead).fill("<span></span>").join("")+ds.map(d=>{const n=freeSlots(d).length,dt=parse(d);
-    return `<button class="cday" data-date="${d}" aria-pressed="${draft.date===d}" ${n?"":"disabled"} aria-label="${fFull.format(dt)}, ${n} vrij">${dt.getDate()===1||d===ds[0]?`<small>${fMon.format(dt)}</small>`:""}<b>${dt.getDate()}</b><i style="--n:${n}"></i></button>`}).join("");
-  const anyFree=FREE&&Object.keys(FREE).some(d=>ds.includes(d));
+    return `<button class="cday" data-date="${d}" aria-pressed="${draft.date===d}" ${n?"":"disabled"} aria-label="${fFull.format(dt)}, ${n} vrij">${dt.getDate()===1||d===ds[0]?`<small>${fMon.format(dt)}</small>`:""}<b>${dt.getDate()}</b><i style="--n:${n?Math.min(7,Math.ceil(n/3)):0}"></i></button>`}).join("");
+  const anyFree=FREE&&ds.some(d=>freeSlots(d).length);
   const times=!FREE?`<span class="empty">Vrije tijden laden…</span>`:!anyFree?`<span class="empty">Er zijn op dit moment geen vrije plekken. Kijk later nog eens, of stuur een berichtje via <a href="${IG}" style="color:var(--champ-2)">Instagram</a>.</span>`:draft.date?`<div class="times">${freeSlots(draft.date).map(t=>`<button class="tbtn" data-time="${t}" aria-pressed="${draft.time===t}">${t}</button>`).join("")}</div>`:`<span class="empty">Kies eerst een dag. De streepjes laten zien hoeveel plek er is.</span>`;
   const quick=Object.keys(T).map(id=>`<button class="qchip" data-q="${id}" aria-pressed="${cart.includes(id)}">${T[id].n} · ${eur(T[id].p)}</button>`).join("");
   bk.innerHTML=`
     <div class="st"><div class="sh"><span class="mono">01</span><b>Behandeling</b><a href="#prijzen">Bekijk prijslijst en combi deals</a></div><div class="qchips">${quick}</div></div>
     <div class="st"><div class="sh"><span class="mono">02</span><b>Dag</b></div><div class="cal">${wd}${cells}</div></div>
-    <div class="st"><div class="sh"><span class="mono">03</span><b>Tijd</b></div>${times}</div>
+    <div class="st"><div class="sh"><span class="mono">03</span><b>Tijd</b></div>${FREE&&anyFree&&!cart.length?`<span class="empty">Kies eerst je behandeling, dan zie je welke tijden passen.</span>`:""}${times}</div>
     <div class="st"><div class="sh"><span class="mono">04</span><b>Jouw gegevens</b></div>
       <div class="fields">
         <label>Naam<input id="f-name" autocomplete="name" maxlength="60" placeholder="Voor- en achternaam"></label>
@@ -1112,7 +1126,8 @@ function renderBook(){
   sum.innerHTML=`<span class="eyebrow">Overzicht</span><h3>${eur(c.total)}</h3>
     <div class="sumrow"><span>Behandeling</span><span>${cart.length?labelOf(cart):"Nog kiezen"}</span></div>
     <div class="sumrow"><span>Dag</span><span>${draft.date?cap(fFull.format(parse(draft.date))):"Nog kiezen"}</span></div>
-    <div class="sumrow"><span>Tijd</span><span class="mono">${draft.time||"--:--"}</span></div>
+    <div class="sumrow"><span>Tijd</span><span class="mono">${draft.time?draft.time+(cart.length?" – "+hm(mins(draft.time)+duur(cart)):""):"--:--"}</span></div>
+    ${cart.length?`<div class="sumrow"><span>Duur</span><span>ongeveer ${duur(cart)} min</span></div>`:""}
     ${c.save>0?`<span class="save">Korting combi deal: ${eur(c.save)}</span>`:""}
     <button class="btn champ" id="submit" ${ready&&!sending?"":"disabled"}>${sending?"Versturen…":"Vraag afspraak aan"}</button>
     <p class="note">Je betaalt bij Eveline in de salon. Je naam en nummer gebruiken we alleen voor je afspraak.</p>`;
