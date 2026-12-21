@@ -570,7 +570,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 .igp-head{display:flex;align-items:center;gap:12px;padding:0 16px}
 .igp-head img{width:62px;height:62px;border-radius:50%;object-fit:cover;border:2px solid #eee}
 .igp-head b{display:block;font-size:14px}.igp-head small{display:block;font-size:12px;line-height:1.35;color:#777;margin-top:2px}
-.igp-btn{margin:14px 16px;background:#0095f6;color:#fff;text-align:center;font-size:13px;font-weight:600;border-radius:8px;padding:7px}
+.igp-btn-oud{margin:14px 16px;background:#0095f6;color:#fff;text-align:center;font-size:13px;font-weight:600;border-radius:8px;padding:7px}
 .igp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
 .igp-grid span{aspect-ratio:4/5;background-size:cover;background-position:center}
 @media (max-width:820px){.portfolio{grid-template-columns:1fr;gap:32px}.igphone{margin:0 auto;width:min(280px,82vw)}}
@@ -618,6 +618,21 @@ a.portrait{display:block;text-decoration:none;color:var(--cream)}
   .hero-copy>.eyebrow,.hero-copy>.word,.hero-copy>.beaute{order:1}
   .hero .portrait{order:2;width:100%;max-width:300px;justify-self:center;margin:26px 0 30px}
 }
+/* instagram telefoon v2 */
+.igp-screen{padding-top:14px!important;max-height:600px}
+.igp-top{font-weight:700;font-size:15px!important;text-align:left!important;padding:2px 16px 10px!important}
+.igp-head{gap:14px!important}
+.igp-head img{width:64px!important;height:64px!important;border:0!important}
+.igp-head b{font-size:14px}.igp-head span{display:block;font-size:12px;color:#8a8a8a}
+.igp-bio{display:flex;flex-direction:column;gap:1px;padding:10px 16px 0;font-size:11.5px;line-height:1.45;color:#111}
+.igp-btns{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 16px 0}
+.igp-btns span{background:#efefef;border-radius:8px;padding:6px 0;text-align:center;font-size:12.5px;font-weight:600;color:#111}
+.igp-btns .igp-follow{background:#0095f6;color:#fff}
+.igp-hl{display:flex;gap:14px;padding:14px 16px 12px}
+.igp-hl span{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10.5px;color:#111}
+.igp-hl img{width:50px;height:50px;border-radius:50%;object-fit:cover;padding:2px;border:1px solid #dbdbdb;background:#fff}
+.igp-grid{gap:1.5px!important;border-top:1px solid #efefef;padding-top:1.5px}
+.igp-grid img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}
 /* salon video */
 .salongrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:80px;align-items:center}
 @media (max-width:900px){.salongrid{grid-template-columns:1fr;gap:44px}}
@@ -754,10 +769,12 @@ a.portrait{display:block;text-decoration:none;color:var(--cream)}
     <div class="ph"><div><h3 class="pf-title">Een kijkje in mijn werk</h3><p class="pf-text">Benieuwd naar meer resultaten? Op mijn Instagram deel ik regelmatig mijn behandelingen en geef ik je een kijkje achter de schermen bij MAE Beauté.</p></div><a href="https://www.instagram.com/maebeaute._/" class="ig">Volg mij op Instagram <span aria-hidden="true">→</span></a></div>
     <a class="igphone" href="https://www.instagram.com/maebeaute._/" target="_blank" rel="noopener" aria-label="Bekijk MAE Beauté op Instagram">
       <div class="igp-screen">
-        <div class="igp-top"><b>maebeaute._</b></div>
-        <div class="igp-head"><img src="media/ig-avatar.jpg" alt=""><div><b>MAE Beauté</b><small>Schoonheidssalon<br>Rijswijk (N-Br)</small></div></div>
-        <div class="igp-btn">Volgen</div>
-        <div class="igp-grid"><span style="background-image:url(media/2dddbf01.jpg)"></span><span style="background-image:url(media/werk-lashlift-1.jpg)"></span><span style="background-image:url(media/594833e7.jpg)"></span><span style="background-image:url(media/5557c4a6.jpg)"></span><span style="background-image:url(media/salon-poster.jpg)"></span><span style="background-image:url(media/1286f616.jpg)"></span><span style="background-image:url(media/b20ae8c0.jpg)"></span><span style="background-image:url(media/eveline-over.jpg)"></span><span style="background-image:url(media/0bee576f.jpg)"></span></div>
+        <div class="igp-top">maebeaute._</div>
+        <div class="igp-head"><img src="media/ig/avatar.jpg" alt=""><div><b>MAE Beauté</b><span>Schoonheidssalon</span></div></div>
+        <div class="igp-bio"><span>📍 Rijswijk (Noord-Brabant)</span><span>🎓 Allround Schoonheidsspecialiste</span><span>📩 DM voor info of afspraken</span></div>
+        <div class="igp-btns"><span class="igp-follow">Volgen</span><span>Bericht</span></div>
+        <div class="igp-hl"><span><img src="media/ig/hl1.jpg" alt="">Diploma’s</span><span><img src="media/ig/hl2.jpg" alt="">Acties</span><span><img src="media/ig/hl3.jpg" alt="">Prijslijst</span></div>
+        <div class="igp-grid"><img src="media/ig/p1.jpg" alt="" loading="lazy"><img src="media/ig/p2.jpg" alt="" loading="lazy"><img src="media/ig/p3.jpg" alt="" loading="lazy"><img src="media/ig/p4.jpg" alt="" loading="lazy"><img src="media/ig/p5.jpg" alt="" loading="lazy"><img src="media/ig/p6.jpg" alt="" loading="lazy"><img src="media/ig/p7.jpg" alt="" loading="lazy"><img src="media/ig/p8.jpg" alt="" loading="lazy"><img src="media/ig/p9.jpg" alt="" loading="lazy"></div>
       </div>
     </a>
   </div>
