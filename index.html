@@ -1066,7 +1066,7 @@ function openAanvraag(id,mode){
   const first=String(a.name||"").trim().split(/\s+/)[0]||"";
   const when=fLong.format(pd(a.date))+" om "+a.time,desc=itemsDesc(a.items);
   let adres=LS("mae-adres")||"";
-  const okText=()=>[`Hoi ${first}!`,"",`Je afspraak bij MAE Beauté staat vast 😊`,"",`📅 ${cap(when)}`,`✨ ${desc}`,...(adres?[`📍 ${adres}`]:[]),"","Lukt het toch niet? Laat het me dan even weten.","","Lieve groetjes,","Eveline"].join("\n");
+  const okText=()=>[`Hoi ${first}!`,"",`Je afspraak bij MAE Beauté staat vast 😊`,"",`📅 ${cap(when)}`,`✨ ${desc}`,...(adres?[`📍 ${adres}`]:[]),"","Lukt het toch niet? Laat het me dan uiterlijk 24 uur van tevoren weten, dan is afzeggen gratis. Bij later afzeggen reken ik 50% en als je niet komt de volledige prijs.","","Lieve groetjes,","Eveline"].join("\n");
   const noText=()=>[`Hoi ${first},`,"",`Bedankt voor je aanvraag voor ${when}. Helaas lukt dat moment niet.`,"","Kies gerust een ander moment op de website, of stuur me een berichtje.","","Lieve groetjes,","Eveline"].join("\n");
   let text=mode==="ok"?okText():noText();
   const num=waNum(a.phone);
