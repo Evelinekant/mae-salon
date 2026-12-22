@@ -1110,7 +1110,7 @@ function renderPrices(){
        <div class="prow info"><span class="box"></span><span class="nm">+ 1 zone harsen<small>bovenlip, kin, wangen of hals, bij een andere behandeling</small></span><span class="pr">€5</span></div>
        <div class="prow info"><span class="box"></span><span class="nm">+ Bovenlip + kin harsen<small>bij een andere behandeling</small></span><span class="pr">€7,50</span></div></div>
      <aside class="tray"><span class="k">Jouw selectie</span><h3>${cart.length?cart.length+" behandeling"+(cart.length>1?"en":""):"Nog niets gekozen"}</h3>
-       <div class="tlines">${c.lines.length?c.lines.map(l=>`<div><span>${l.n}</span><span>${eur(l.p)}</span></div>`).join(""):`<span class="tempty">Tik links een behandeling aan. Combi deals rekenen we zelf uit.</span>`}</div>
+       <div class="tlines">${c.lines.length?c.lines.map(l=>`<div><span>${l.n}</span><span>${eur(l.p)}</span></div>`).join(""):`<span class="tempty">Tik een behandeling aan. De korting van combi deals wordt automatisch verrekend.</span>`}</div>
        ${c.save>0?`<span class="save">Je bespaart ${eur(c.save)}</span>`:""}
        <div class="ttotal"><span class="k">Totaal</span><b>${eur(c.total)}</b></div>
        <a class="btn champ" href="#boeken" ${cart.length?"":'style="pointer-events:none;opacity:.35"'}>Plan je afspraak <span class="arr">→</span></a></aside>`;
