@@ -733,6 +733,13 @@ html,body{overflow-x:clip}
 .bookpaper .calhead b{color:var(--paper-ink)}
 body[data-pg="prijzen"] .cta-end,body[data-pg="boeken"] .cta-end{display:none}
 body[data-pg="prijzen"] .foot .big,body[data-pg="boeken"] .foot .big{margin-top:0}
+/* foto: inzoomen op home, uitzoomen op Over mij */
+.portrait .arch img{transition:transform .55s cubic-bezier(.4,0,.2,1)}
+.portrait.zoomin .arch img{transform:scale(1.35)}
+.portrait.zoomin .pt-cap{opacity:0;transition:opacity .25s}
+#overfoto.zoomout{animation:mae-zoomout .9s cubic-bezier(.2,.7,.2,1) both}
+@keyframes mae-zoomout{from{transform:scale(1.35)}to{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.portrait .arch img{transition:none}.portrait.zoomin .arch img{transform:none}#overfoto.zoomout{animation:none}}
 /* salon video */
 .salongrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:80px;align-items:center}
 @media (max-width:900px){.salongrid{grid-template-columns:1fr;gap:44px}}
@@ -912,7 +919,7 @@ body[data-pg="prijzen"] .foot .big,body[data-pg="boeken"] .foot .big{margin-top:
 <div data-page="over" hidden>
 <!-- VERHAAL -->
 <section class="sec story" id="over"><div class="wrap about">
-  <div class="arch reveal"><img src="media/eveline-hero.jpg" alt="Eveline, allround schoonheidsspecialiste niveau 4"></div>
+  <div class="arch reveal"><img id="overfoto" src="media/eveline-over.jpg" alt="Eveline in haar behandelkamer van MAE Beauté"></div>
   <div class="reveal">
     <h2 class="quote" style="font-size:clamp(28px,3vw,38px);margin:0 0 22px">Het gezicht achter MAE Beauté</h2>
     <p class="body">Hey, ik ben Eveline! Ik ben gediplomeerd allround schoonheidsspecialiste niveau 4 en heb mijn opleiding gevolgd aan het Beauty College in Utrecht.</p>
@@ -1306,6 +1313,23 @@ setInterval(()=>{if(document.visibilityState==="visible")loadFree()},120000);
   }
   window.addEventListener('hashchange',route);
   route();
+})();
+</script>
+<script>
+/* klik op de foto bovenaan: inzoomen, dan Over mij openen met uitzoomen */
+(function(){
+  var a=document.querySelector('a.portrait');if(!a)return;
+  var still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  a.addEventListener('click',function(e){
+    if(still)return;e.preventDefault();
+    a.classList.add('zoomin');
+    setTimeout(function(){
+      location.hash='over';
+      var f=document.getElementById('overfoto');
+      if(f){f.closest('.reveal')&&f.closest('.reveal').classList.add('in');f.classList.remove('zoomout');void f.offsetWidth;f.classList.add('zoomout')}
+      setTimeout(function(){a.classList.remove('zoomin')},100);
+    },520);
+  });
 })();
 </script>
 </body>
