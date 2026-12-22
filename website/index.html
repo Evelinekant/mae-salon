@@ -708,7 +708,17 @@ a.tc-ba:hover .tc-badge{background:rgba(20,16,13,.92)}
 html,body{overflow-x:clip}
 .bookpaper .bk .btn.line{color:var(--paper-ink);border-color:var(--paper-ink);background:transparent}
 .bookpaper .bk .btn.line:hover{background:var(--paper-ink);color:var(--cream)}
-.tc-top h3{color:var(--champ-2)}
+/* behandelkaartjes licht */
+.tcard{background:var(--paper)!important;border-color:var(--paper-line)!important;color:var(--paper-ink)}
+.tcard .tc-top{border-bottom-color:var(--paper-line)}
+.tcard .tc-top h3{color:#7A5C3E}
+.tcard .tc-top .from{color:var(--paper-muted)}
+.tcard .tc-top .from b{color:var(--paper-ink)}
+.tcard .tc-body p{color:#5E4F42}
+.tcard .tc-body li{color:var(--paper-ink)}
+.tcard .tc-body li::before{border-color:#94795A}
+.tcard .tc-link{color:#7A5C3E;border-bottom-color:#B08E63}
+.tcard .tc-link:hover{color:var(--paper-ink)}
 /* salon video */
 .salongrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:80px;align-items:center}
 @media (max-width:900px){.salongrid{grid-template-columns:1fr;gap:44px}}
