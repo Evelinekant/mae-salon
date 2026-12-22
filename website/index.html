@@ -275,7 +275,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 .cday:disabled{opacity:.28;cursor:not-allowed}
 .cday small{position:absolute;top:5px;left:7px;font-family:var(--mono);font-size:9px;color:var(--dim)}
 .cday[aria-pressed="true"] small{color:var(--paper-muted)}
-@media (max-width:520px){.cday b{font-size:18px}.cday{border-radius:10px}}
+@media (max-width:520px){.cday b{font-size:18px}.cday{border-radius:10px;gap:1px}.cday small{position:static;font-size:8px;line-height:1;letter-spacing:.04em}}
 .times{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
 .tbtn{border:1px solid var(--line-2);border-radius:12px;padding:10px 0;font-family:var(--mono);font-size:14px}
 .tbtn:hover:not(:disabled){border-color:var(--champ)}
@@ -719,6 +719,12 @@ html,body{overflow-x:clip}
 .tcard .tc-body li::before{border-color:#94795A}
 .tcard .tc-link{color:#7A5C3E;border-bottom-color:#B08E63}
 .tcard .tc-link:hover{color:var(--paper-ink)}
+.pv{max-width:760px}
+.pv .lede{margin:22px 0 10px}
+.pv h3{font-family:var(--display);font-style:italic;font-weight:400;font-size:26px;color:var(--champ-2);margin:34px 0 8px}
+.pv p,.pv li{color:#D6C8B8;line-height:1.7;font-weight:300}
+.pv ul{padding-left:20px;margin:0}
+.pv-date{margin-top:34px;font-size:13px;color:var(--muted)!important}
 /* salon video */
 .salongrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:80px;align-items:center}
 @media (max-width:900px){.salongrid{grid-template-columns:1fr;gap:44px}}
@@ -758,7 +764,6 @@ html,body{overflow-x:clip}
     <p class="lede" style="max-width:56ch;margin-bottom:14px">Welkom bij MAE Beauté! Als gediplomeerd allround schoonheidsspecialiste help ik je graag om jouw natuurlijke schoonheid te benadrukken. Of je nu komt voor mooie wenkbrauwen, een lashlift of een andere behandeling, hier draait het om persoonlijke aandacht, ontspanning en een resultaat waar jij blij van wordt.</p>
     <p class="tagline" style="margin-bottom:34px">Even een momentje helemaal voor jezelf.</p>
     <div class="ctas">
-      <a class="btn" href="#boeken">Plan je afspraak <span class="arr">→</span></a>
       <a class="btn line" href="#resultaten">Bekijk resultaten</a>
     </div>
     <div class="slotcard" id="slotcard"></div>
@@ -856,7 +861,7 @@ html,body{overflow-x:clip}
         <div class="igp-bio"><span>📍 Rijswijk (Noord-Brabant)</span><span>🎓 Allround Schoonheidsspecialiste</span><span>📩 DM voor info of afspraken</span></div>
         <div class="igp-btns"><span class="igp-follow">Volgen</span><span>Bericht</span></div>
         <div class="igp-hl"><span><img src="media/ig/hl1.jpg" alt="">Diploma’s</span><span><img src="media/ig/hl2.jpg" alt="">Acties</span><span><img src="media/ig/hl3.jpg" alt="">Prijslijst</span></div>
-        <div class="igp-grid"><img src="media/ig/p1.jpg" alt="" loading="lazy"><img src="media/ig/p2.jpg" alt="" loading="lazy"><img src="media/ig/p3.jpg" alt="" loading="lazy"><img src="media/ig/p4.jpg" alt="" loading="lazy"><img src="media/ig/p5.jpg" alt="" loading="lazy"><img src="media/ig/p6.jpg" alt="" loading="lazy"><img src="media/ig/p7.jpg" alt="" loading="lazy"><img src="media/ig/p8.jpg" alt="" loading="lazy"><img src="media/ig/p9.jpg" alt="" loading="lazy"></div>
+        <div class="igp-grid"><img src="media/ig/p0.jpg" alt="" loading="lazy"><img src="media/ig/p2.jpg" alt="" loading="lazy"><img src="media/ig/p3.jpg" alt="" loading="lazy"><img src="media/ig/p4.jpg" alt="" loading="lazy"><img src="media/ig/p5.jpg" alt="" loading="lazy"><img src="media/ig/p7.jpg" alt="" loading="lazy"><img src="media/ig/p8.jpg" alt="" loading="lazy"><img src="media/ig/p10.jpg" alt="" loading="lazy"></div>
       </div>
     </a>
   </div>
@@ -889,8 +894,8 @@ html,body{overflow-x:clip}
 <!-- PRIJZEN -->
 <section class="sec prices" id="prijzen"><div class="wrap">
   <div class="sec-head">
-    <div><span class="eyebrow">Prijslijst</span><h2 class="h2">Stel <em>samen</em></h2></div>
-    <p class="lede">Tik aan wat je wilt. Combi deals en extra's worden automatisch voor je verrekend, zodat je altijd de laagste prijs betaalt.</p>
+    <div><span class="eyebrow">Prijslijst</span><h2 class="h2">Mijn <em>prijzen</em></h2></div>
+    <p class="lede">Tik aan wat je wilt laten doen, dan zie je meteen je totaalprijs. Combi deals en extra's worden automatisch verrekend, zodat je altijd de laagste prijs betaalt.</p>
   </div>
   <div class="plist" id="plist"></div>
 </div></section>
@@ -956,6 +961,35 @@ html,body{overflow-x:clip}
 </div></section>
 </div>
 
+<div data-page="privacy" hidden>
+<!-- PRIVACY -->
+<section class="sec privacy" id="privacy"><div class="wrap pv">
+  <span class="eyebrow">Privacyverklaring</span>
+  <h2 class="h2">Jouw <em>privacy</em></h2>
+  <p class="lede">Bij MAE Beauté ga ik zorgvuldig om met je gegevens. Hieronder lees je kort welke gegevens ik gebruik en waarom.</p>
+  <h3>Wie ben ik?</h3>
+  <p>MAE Beauté is de schoonheidssalon van Eveline in Rijswijk (Noord-Brabant). Je kunt me bereiken via WhatsApp op 06 30 48 31 45 of via Instagram (@maebeaute._).</p>
+  <h3>Welke gegevens gebruik ik?</h3>
+  <ul>
+    <li>Je naam en mobiele nummer</li>
+    <li>De behandeling, datum en tijd van je afspraak</li>
+    <li>Een opmerking als je die zelf invult, bijvoorbeeld over allergieën</li>
+    <li>Welke behandelingen je hebt gehad en wat je hebt betaald</li>
+  </ul>
+  <h3>Waarvoor gebruik ik ze?</h3>
+  <p>Alleen om je afspraak te plannen en te bevestigen via WhatsApp, om je veilig en goed te kunnen behandelen en voor mijn administratie. Ik stuur je geen reclame en ik verkoop je gegevens nooit aan anderen.</p>
+  <h3>Waar staan je gegevens?</h3>
+  <p>Je gegevens staan in een beveiligde online database die alleen ik kan inzien. De bevestiging van je afspraak stuur ik via WhatsApp.</p>
+  <h3>Hoe lang bewaar ik ze?</h3>
+  <p>Je contactgegevens en notities bewaar ik zolang je klant bij mij bent, en verwijder ik uiterlijk twee jaar na je laatste afspraak. Gegevens over betalingen bewaar ik zeven jaar, omdat de wet dat voor de administratie verplicht.</p>
+  <h3>Deze website</h3>
+  <p>Deze website gebruikt geen cookies om je te volgen. Als je een afspraak aanvraagt, onthoudt de website die alleen op je eigen telefoon of computer, zodat je hem later terugziet. Voor de lettertypes maakt de website gebruik van Google Fonts.</p>
+  <h3>Jouw rechten</h3>
+  <p>Je mag altijd vragen welke gegevens ik van je heb, en vragen om ze aan te passen of te verwijderen. Stuur me daarvoor een berichtje via WhatsApp. Ben je het niet eens met hoe ik met je gegevens omga? Dan kun je een klacht indienen bij de Autoriteit Persoonsgegevens.</p>
+  <p class="pv-date">Laatst bijgewerkt: december 2026</p>
+</div></section>
+</div>
+
 <footer class="foot"><div class="wrap">
   <div class="cta-end reveal"><p class="quote">Klaar voor jouw moment?</p><div class="contactbtns"><a class="btn" href="#boeken">Plan je afspraak <span class="arr">→</span></a><a class="btn line" href="https://wa.me/31630483145?text=Hoi%20Eveline%21%20Ik%20heb%20een%20vraag%3A%20" target="_blank" rel="noopener"><span class="ib"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5 5.3 16A8 8 0 1 1 8 18.7z"/><path d="M9 10.5h6M9 13.5h4"/></svg></span>Stuur een appje</a></div></div>
   <div class="big" aria-hidden="true">MAE</div>
@@ -964,6 +998,7 @@ html,body{overflow-x:clip}
     <a href="https://wa.me/31630483145?text=Hoi%20Eveline%21%20Ik%20heb%20een%20vraag%3A%20" target="_blank" rel="noopener">WhatsApp 06 30 48 31 45</a>
     <a href="https://www.instagram.com/maebeaute._/" target="_blank" rel="noopener">Instagram @maebeaute._</a>
     <span>Adres ontvang je bij je bevestiging</span>
+    <a href="#privacy">Privacyverklaring</a>
   </div>
 </div></footer>
 
@@ -1123,7 +1158,7 @@ function renderPrices(){
        <div class="prow info"><span class="box"></span><span class="nm">+ 1 zone harsen<small>bovenlip, kin, wangen of hals, bij een andere behandeling</small></span><span class="pr">€5</span></div>
        <div class="prow info"><span class="box"></span><span class="nm">+ Bovenlip + kin harsen<small>bij een andere behandeling</small></span><span class="pr">€7,50</span></div></div>
      <aside class="tray"><span class="k">Jouw selectie</span><h3>${cart.length?cart.length+" behandeling"+(cart.length>1?"en":""):"Nog niets gekozen"}</h3>
-       <div class="tlines">${c.lines.length?c.lines.map(l=>`<div><span>${l.n}</span><span>${eur(l.p)}</span></div>`).join(""):`<span class="tempty">Tik een behandeling aan. De korting van combi deals wordt automatisch verrekend.</span>`}</div>
+       <div class="tlines">${c.lines.length?c.lines.map(l=>`<div><span>${l.n}</span><span>${eur(l.p)}</span></div>`).join(""):`<span class="tempty">Tik een behandeling aan om je totaalprijs te zien.</span>`}</div>
        ${c.save>0?`<span class="save">Je bespaart ${eur(c.save)}</span>`:""}
        <div class="ttotal"><span class="k">Totaal</span><b>${eur(c.total)}</b></div>
        <a class="btn champ" href="#boeken" ${cart.length?"":'style="pointer-events:none;opacity:.35"'}>Plan je afspraak <span class="arr">→</span></a></aside>`;
@@ -1169,7 +1204,7 @@ function renderBook(){
   bk.innerHTML=`
     <div class="st"><div class="sh"><span class="mono">01</span><b>Behandeling</b><a href="#prijzen">Bekijk prijslijst en combi deals</a></div><div class="qchips">${quick}</div></div>
     <div class="st"><div class="sh"><span class="mono">02</span><b>Dag</b></div><div class="cal">${wd}${cells}</div></div>
-    <div class="st"><div class="sh"><span class="mono">03</span><b>Tijd</b></div>${FREE&&anyFree&&!cart.length?`<span class="empty">Kies eerst je behandeling, dan zie je welke tijden passen.</span>`:""}${times}</div>
+    <div class="st"><div class="sh"><span class="mono">03</span><b>Tijd</b></div>${FREE&&anyFree&&!cart.length?`<span class="empty">Kies eerst je behandeling, dan zie je welke tijden passen.</span>`:times}</div>
     <div class="st"><div class="sh"><span class="mono">04</span><b>Jouw gegevens</b></div>
       <div class="fields">
         <label>Naam<input id="f-name" autocomplete="name" maxlength="60" placeholder="Voor- en achternaam"></label>
