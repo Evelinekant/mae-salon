@@ -1124,7 +1124,7 @@ function renderCartbar(){
 }
 
 /* ---------- boeken ---------- */
-const IG="https://www.instagram.com/maebeaute._/";
+const IG="https://www.instagram.com/maebeaute._/",WA="https://wa.me/31630483145?text=Hoi%20Eveline%21%20Ik%20heb%20een%20vraag%3A%20",WAW="https://wa.me/31630483145?text=Hoi%20Eveline%21%20Ik%20wil%20graag%20iets%20wijzigen%20aan%20mijn%20afspraak%3A%20";
 function renderBook(){
   const bk=document.getElementById("bk");const sum=document.getElementById("sum");
   if(mine){
@@ -1134,12 +1134,12 @@ function renderBook(){
       ${DEMO?`<p class="note">Dit is een voorbeeld: er is niets verstuurd.</p>`:""}
       <div class="steps"><div class="on">Aanvraag ontvangen</div><div class="now">Ik bekijk je aanvraag</div><div>Je krijgt een WhatsApp-bericht op ${esc(mine.phone)} met de bevestiging en het adres</div></div>
       <button class="btn line" id="again">Nog een afspraak aanvragen</button></div>`;
-    sum.innerHTML=`<span class="eyebrow">Jouw aanvraag</span><h3>${eur(calc(mine.items).total)}</h3><p class="note">Je betaalt bij mij in de salon. Iets wijzigen? Stuur een berichtje via <a href="${IG}" style="color:var(--champ-2)">Instagram</a>.</p>`;
+    sum.innerHTML=`<span class="eyebrow">Jouw aanvraag</span><h3>${eur(calc(mine.items).total)}</h3><p class="note">Je betaalt bij mij in de salon. Iets wijzigen? Stuur me een berichtje via <a href="${WAW}" target="_blank" rel="noopener" style="color:var(--champ-2)">WhatsApp</a> of <a href="${IG}" target="_blank" rel="noopener" style="color:var(--champ-2)">Instagram</a>.</p>`;
     document.getElementById("again").onclick=()=>{mine=null;saveMine();draft={date:null,time:null,name:"",phone:"",note:""};renderBook()};
     return;
   }
   if(loadErr){
-    bk.innerHTML=`<div class="done"><h3>Agenda even niet bereikbaar</h3><p>De online agenda laadt nu niet. Probeer het straks opnieuw, of stuur me een berichtje via <a href="${IG}" style="color:var(--champ-2)">Instagram</a>.</p><button class="btn line" id="retry">Opnieuw proberen</button></div>`;
+    bk.innerHTML=`<div class="done"><h3>Agenda even niet bereikbaar</h3><p>De online agenda laadt nu niet. Probeer het straks opnieuw, of stuur me een berichtje via <a href="${WA}" target="_blank" rel="noopener" style="color:var(--champ-2)">WhatsApp</a> of <a href="${IG}" style="color:var(--champ-2)">Instagram</a>.</p><button class="btn line" id="retry">Opnieuw proberen</button></div>`;
     sum.innerHTML=`<span class="eyebrow">Overzicht</span><h3>${eur(calc(cart).total)}</h3>`;
     document.getElementById("retry").onclick=()=>{loadErr=false;FREE=null;renderBook();loadFree()};
     return;
@@ -1151,7 +1151,7 @@ function renderBook(){
   const cells=Array(lead).fill("<span></span>").join("")+ds.map(d=>{const n=freeSlots(d).length,dt=parse(d);
     return `<button class="cday" data-date="${d}" aria-pressed="${draft.date===d}" ${n?"":"disabled"} aria-label="${fFull.format(dt)}, ${n} vrij">${dt.getDate()===1||d===ds[0]?`<small>${fMon.format(dt)}</small>`:""}<b>${dt.getDate()}</b><i style="--n:${n?Math.min(7,Math.ceil(n/3)):0}"></i></button>`}).join("");
   const anyFree=FREE&&ds.some(d=>freeSlots(d).length);
-  const times=!FREE?`<span class="empty">Vrije tijden laden…</span>`:!anyFree?`<span class="empty">Er zijn op dit moment geen vrije plekken. Kijk later nog eens, of stuur een berichtje via <a href="${IG}" style="color:var(--champ-2)">Instagram</a>.</span>`:draft.date?`<div class="times">${freeSlots(draft.date).map(t=>`<button class="tbtn" data-time="${t}" aria-pressed="${draft.time===t}">${t}</button>`).join("")}</div>`:`<span class="empty">Kies eerst een dag. De streepjes laten zien hoeveel plek er is.</span>`;
+  const times=!FREE?`<span class="empty">Vrije tijden laden…</span>`:!anyFree?`<span class="empty">Er zijn op dit moment geen vrije plekken. Kijk later nog eens, of stuur me een berichtje via <a href="${WA}" target="_blank" rel="noopener" style="color:var(--champ-2)">WhatsApp</a> of <a href="${IG}" target="_blank" rel="noopener" style="color:var(--champ-2)">Instagram</a>.</span>`:draft.date?`<div class="times">${freeSlots(draft.date).map(t=>`<button class="tbtn" data-time="${t}" aria-pressed="${draft.time===t}">${t}</button>`).join("")}</div>`:`<span class="empty">Kies eerst een dag. De streepjes laten zien hoeveel plek er is.</span>`;
   const quick=Object.keys(T).map(id=>`<button class="qchip" data-q="${id}" aria-pressed="${cart.includes(id)}">${T[id].n} · ${eur(T[id].p)}</button>`).join("");
   bk.innerHTML=`
     <div class="st"><div class="sh"><span class="mono">01</span><b>Behandeling</b><a href="#prijzen">Bekijk prijslijst en combi deals</a></div><div class="qchips">${quick}</div></div>
