@@ -492,7 +492,8 @@ function vOverzicht(){
 }
 /* Prijs van een afspraak: geldt de prijslijst van het moment dat de afspraak is ingepland
    (afspraken die vóór 1 januari 2027 zijn gemaakt houden de oude prijs) */
-function apptPDate(a){const d=a.date||"",c=String(a.created||"").slice(0,10)||"2026-12-31";return c<d?c:d}
+/* prijs hoort bij de datum van de afspraak: afspraken in 2027 krijgen de prijzen van 2027 (oudPrijs:true = toch de prijs van 2026) */
+function apptPDate(a){const d=a.date||"";return a.oudPrijs&&d>"2026-12-31"?"2026-12-31":d}
 function apptPrice(a){return a.price!=null&&a.price!==""?Number(a.price)||0:(a.items&&a.items.length?priceFor(a.items,apptPDate(a)).total:0)}
 function vAankomend(full){
   const t=today(),tm=(()=>{const d=new Date();d.setDate(d.getDate()+1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")})();
