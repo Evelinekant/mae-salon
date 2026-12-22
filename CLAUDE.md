@@ -19,7 +19,7 @@ herinneringen (WhatsApp-tekst en agenda-melding via .ics), prijsopgaves voor kla
 - Prijzen: `PRICES` in index.html. Tot en met 31 december 2026 gelden de prijzen van 2026, vanaf 1 januari 2027 de nieuwe.
 
 ## Online zetten
-Netlify is gekoppeld aan deze GitHub-repo. Elke push naar `main` zet de app automatisch online
+Netlify is gekoppeld aan deze GitHub-repo. Een push naar `main` zet de app automatisch online, maar alleen als de app-bestanden in de hoofdmap veranderen (zie `ignore` in `netlify.toml`). Elke online-zetting kost 15 van de 300 gratis credits per maand: verzamel app-wijzigingen en push ze in één keer. Wijzigingen in `website/` en `supabase/` worden niet online gezet
 (geen build command, publish directory = hoofdmap, zie `netlify.toml`).
 
 ## Werkwijze

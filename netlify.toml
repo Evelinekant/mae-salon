@@ -1,6 +1,9 @@
 # Netlify: geen build nodig, de app staat direct in de hoofdmap.
 [build]
   publish = "."
+  # Alleen opnieuw online zetten als de app zelf verandert.
+  # Wijzigingen in website/ of supabase/ (of CLAUDE.md) kosten zo geen Netlify-credits.
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- index.html manifest.webmanifest netlify.toml icon-180.png icon-192.png icon-512.png"
 
 [[headers]]
   for = "/index.html"
