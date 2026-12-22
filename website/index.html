@@ -725,6 +725,12 @@ html,body{overflow-x:clip}
 .pv p,.pv li{color:#D6C8B8;line-height:1.7;font-weight:300}
 .pv ul{padding-left:20px;margin:0}
 .pv-date{margin-top:34px;font-size:13px;color:var(--muted)!important}
+.calhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.calhead b{font-family:var(--display);font-style:italic;font-weight:400;font-size:24px}
+.calnav{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:transparent;color:inherit;font-size:22px;line-height:1;cursor:pointer}
+.calnav:disabled{opacity:.25;cursor:default}
+.bookpaper .calnav{border-color:var(--paper-line)}
+.bookpaper .calhead b{color:var(--paper-ink)}
 /* salon video */
 .salongrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:80px;align-items:center}
 @media (max-width:900px){.salongrid{grid-template-columns:1fr;gap:44px}}
@@ -1066,7 +1072,7 @@ const DUUR={"wb-verven":15,"wb-hars":20,"wb-ep":20,"wp-verven":15,"lash":45,"las
 const duur=ids=>ids.reduce((a,i)=>a+(DUUR[i]||0),0);
 const hm=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
 const mins=t=>{const[a,b]=t.split(":").map(Number);return a*60+b};
-const DAYS=28;
+const DAYS=28;let calMonth=null;const fMonY=new Intl.DateTimeFormat("nl-NL",{month:"long",year:"numeric"});
 const eur=n=>"€"+(Number.isInteger(n)?n:n.toFixed(2).replace(".",","));
 function calc(ids){
   const s=new Set(ids),lines=[];
@@ -1139,7 +1145,7 @@ function renderLive(){
   sc.innerHTML=`<div class="ico"><span><small>${fMon.format(dt)}</small>${dt.getDate()}</span></div>
     <div><span class="k"><span class="pulse"></span>Eerstvolgende plek</span><strong>${cap(fDowL.format(dt))} · <span class="mono">${f.time}</span></strong><span style="font-size:13px;color:var(--muted)">${week} ${week===1?"dag":"dagen"} vrij deze week</span></div>
     <button class="mini" id="grab">Pak deze plek</button>`;
-  document.getElementById("grab").onclick=()=>{draft.date=f.date;draft.time=f.time;renderBook();if(location.hash==="#boeken")document.getElementById("boeken").scrollIntoView({behavior:"smooth"});else location.hash="boeken"};
+  document.getElementById("grab").onclick=()=>{draft.date=f.date;draft.time=f.time;calMonth=null;renderBook();if(location.hash==="#boeken")document.getElementById("boeken").scrollIntoView({behavior:"smooth"});else location.hash="boeken"};
   nl.textContent=`Vrij: ${fDow.format(dt)} ${f.time}`;
 }
 const hero=document.querySelector(".hero");
@@ -1193,17 +1199,22 @@ function renderBook(){
     return;
   }
   const c=calc(cart);
-  const ds=days();const first=parse(ds[0]);const lead=(first.getDay()+6)%7;
+  const ds=days();
+  const months=[...new Set(ds.map(d=>d.slice(0,7)))];
+  if(!calMonth||!months.includes(calMonth))calMonth=(draft.date&&months.includes(draft.date.slice(0,7)))?draft.date.slice(0,7):(months.find(m=>ds.some(d=>d.startsWith(m)&&freeSlots(d).length))||months[0]);
+  const mi=months.indexOf(calMonth),mds=ds.filter(d=>d.startsWith(calMonth));
+  const first=parse(mds[0]);const lead=(first.getDay()+6)%7;
+  const mhead=`<div class="calhead"><button type="button" class="calnav" data-cal="-1" aria-label="Vorige maand" ${mi>0?"":"disabled"}>‹</button><b>${cap(fMonY.format(first))}</b><button type="button" class="calnav" data-cal="1" aria-label="Volgende maand" ${mi<months.length-1?"":"disabled"}>›</button></div>`;
   const wd=["ma","di","wo","do","vr","za","zo"].map(d=>`<span class="wd">${d}</span>`).join("");
   if(draft.date&&draft.time&&!freeSlots(draft.date).includes(draft.time))draft.time=null;
-  const cells=Array(lead).fill("<span></span>").join("")+ds.map(d=>{const n=freeSlots(d).length,dt=parse(d);
-    return `<button class="cday" data-date="${d}" aria-pressed="${draft.date===d}" ${n?"":"disabled"} aria-label="${fFull.format(dt)}, ${n} vrij">${dt.getDate()===1||d===ds[0]?`<small>${fMon.format(dt)}</small>`:""}<b>${dt.getDate()}</b><i style="--n:${n?Math.min(7,Math.ceil(n/3)):0}"></i></button>`}).join("");
+  const cells=Array(lead).fill("<span></span>").join("")+mds.map(d=>{const n=freeSlots(d).length,dt=parse(d);
+    return `<button class="cday" data-date="${d}" aria-pressed="${draft.date===d}" ${n?"":"disabled"} aria-label="${fFull.format(dt)}, ${n} vrij"><b>${dt.getDate()}</b><i style="--n:${n?Math.min(7,Math.ceil(n/3)):0}"></i></button>`}).join("");
   const anyFree=FREE&&ds.some(d=>freeSlots(d).length);
   const times=!FREE?`<span class="empty">Vrije tijden laden…</span>`:!anyFree?`<span class="empty">Er zijn op dit moment geen vrije plekken. Kijk later nog eens, of stuur me een berichtje via <a href="${WA}" target="_blank" rel="noopener" style="color:var(--champ-2)">WhatsApp</a> of <a href="${IG}" target="_blank" rel="noopener" style="color:var(--champ-2)">Instagram</a>.</span>`:draft.date?`<div class="times">${freeSlots(draft.date).map(t=>`<button class="tbtn" data-time="${t}" aria-pressed="${draft.time===t}">${t}</button>`).join("")}</div>`:`<span class="empty">Kies eerst een dag. De streepjes laten zien hoeveel plek er is.</span>`;
   const quick=Object.keys(T).map(id=>`<button class="qchip" data-q="${id}" aria-pressed="${cart.includes(id)}">${T[id].n} · ${eur(T[id].p)}</button>`).join("");
   bk.innerHTML=`
     <div class="st"><div class="sh"><span class="mono">01</span><b>Behandeling</b><a href="#prijzen">Bekijk prijslijst en combi deals</a></div><div class="qchips">${quick}</div></div>
-    <div class="st"><div class="sh"><span class="mono">02</span><b>Dag</b></div><div class="cal">${wd}${cells}</div></div>
+    <div class="st"><div class="sh"><span class="mono">02</span><b>Dag</b></div>${mhead}<div class="cal">${wd}${cells}</div></div>
     <div class="st"><div class="sh"><span class="mono">03</span><b>Tijd</b></div>${FREE&&anyFree&&!cart.length?`<span class="empty">Kies eerst je behandeling, dan zie je welke tijden passen.</span>`:times}</div>
     <div class="st"><div class="sh"><span class="mono">04</span><b>Jouw gegevens</b></div>
       <div class="fields">
@@ -1223,6 +1234,7 @@ function renderBook(){
     <p class="note">Je betaalt bij mij in de salon. Je naam en nummer gebruik ik alleen voor je afspraak.</p>`;
   bk.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>toggle(b.dataset.q));
   bk.querySelectorAll("[data-date]").forEach(b=>b.onclick=()=>{draft.date=b.dataset.date;draft.time=null;renderBook()});
+  bk.querySelectorAll("[data-cal]").forEach(b=>b.onclick=()=>{const m=[...new Set(days().map(d=>d.slice(0,7)))];const k=m.indexOf(calMonth)+Number(b.dataset.cal);if(m[k]){calMonth=m[k];renderBook()}});
   bk.querySelectorAll("[data-time]").forEach(b=>b.onclick=()=>{draft.time=b.dataset.time;renderBook()});
   [["f-name","name"],["f-phone","phone"],["f-note","note"]].forEach(([id,k])=>{const i=document.getElementById(id);i.value=draft[k];i.oninput=()=>draft[k]=i.value});
   document.getElementById("submit").onclick=submit;
