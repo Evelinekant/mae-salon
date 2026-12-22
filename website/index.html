@@ -1312,32 +1312,47 @@ setInterval(()=>{if(document.visibilityState==="visible")loadFree()},120000);
 })();
 </script>
 <script>
-/* klik op de foto bovenaan: foto wordt schermvullend en krimpt dan naar zijn plek op Over mij */
+/* Over mij: de foto komt schermvullend binnen en krimpt naar zijn plek.
+   Via de foto op home wordt hij eerst groot (vanaf de foto), via het menu begint hij meteen groot. */
 (function(){
-  var a=document.querySelector('a.portrait');if(!a||!Element.prototype.animate)return;
-  a.addEventListener('click',function(e){
-    if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-    e.preventDefault();
+  if(!Element.prototype.animate)return;
+  var still=function(){return window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches};
+  var box=function(x){return{left:x.left+'px',top:x.top+'px',width:x.width+'px',height:x.height+'px'}};
+  var full=function(){return{left:'0px',top:'0px',width:innerWidth+'px',height:innerHeight+'px',borderRadius:'0px'}};
+  var bezig=false,vanFoto=false;
+  function maakFly(src){var f=document.createElement('div');f.className='fotofly';f.innerHTML='<img alt="" src="'+src+'">';document.body.appendChild(f);return f}
+  function krimp(fly){
+    var f=document.getElementById('overfoto'),t=f.closest('.arch');
+    var rv=f.closest('.reveal');if(rv)rv.classList.add('in');
+    t.style.visibility='hidden';
+    requestAnimationFrame(function(){requestAnimationFrame(function(){
+      var r2=t.getBoundingClientRect(),rad2=getComputedStyle(t).borderRadius||'0';
+      var a=fly.animate([full(),Object.assign(box(r2),{borderRadius:rad2})],{duration:750,easing:'cubic-bezier(.3,0,.1,1)',fill:'forwards'});
+      a.onfinish=function(){t.style.visibility='';fly.remove();bezig=false};
+    })});
+  }
+  /* via de foto op home */
+  var a=document.querySelector('a.portrait');
+  if(a)a.addEventListener('click',function(e){
+    if(still()||bezig)return;
+    e.preventDefault();bezig=true;vanFoto=true;
     var arch=a.querySelector('.arch'),img=arch.querySelector('img');
     var r=arch.getBoundingClientRect(),rad=getComputedStyle(arch).borderRadius||'0';
-    var fly=document.createElement('div');fly.className='fotofly';
-    fly.innerHTML='<img alt="" src="'+img.currentSrc+'">';
-    document.body.appendChild(fly);
-    var box=function(x){return{left:x.left+'px',top:x.top+'px',width:x.width+'px',height:x.height+'px'}};
-    var full={left:'0px',top:'0px',width:innerWidth+'px',height:innerHeight+'px'};
-    Object.assign(fly.style,box(r),{borderRadius:rad});
-    var grow=fly.animate([Object.assign(box(r),{borderRadius:rad}),Object.assign({},full,{borderRadius:'0px'})],{duration:650,easing:'cubic-bezier(.6,0,.2,1)',fill:'forwards'});
-    grow.onfinish=function(){
-      location.hash='over';
-      var f=document.getElementById('overfoto'),t=f.closest('.arch');
-      var rv=f.closest('.reveal');if(rv)rv.classList.add('in');
-      t.style.visibility='hidden';
-      requestAnimationFrame(function(){requestAnimationFrame(function(){
-        var r2=t.getBoundingClientRect(),rad2=getComputedStyle(t).borderRadius||'0';
-        var shrink=fly.animate([Object.assign({},full,{borderRadius:'0px'}),Object.assign(box(r2),{borderRadius:rad2})],{duration:750,easing:'cubic-bezier(.3,0,.1,1)',fill:'forwards'});
-        shrink.onfinish=function(){t.style.visibility='';fly.remove()};
-      })});
-    };
+    var fly=maakFly(img.currentSrc);Object.assign(fly.style,box(r),{borderRadius:rad});
+    var grow=fly.animate([Object.assign(box(r),{borderRadius:rad}),full()],{duration:650,easing:'cubic-bezier(.6,0,.2,1)',fill:'forwards'});
+    grow.onfinish=function(){location.hash='over';krimp(fly);setTimeout(function(){vanFoto=false},50)};
+  });
+  /* via het menu of een andere link naar Over mij */
+  var vorige=location.hash;
+  addEventListener('hashchange',function(){
+    var nu=location.hash;
+    if(nu==='#over'&&vorige!=='#over'&&!vanFoto&&!bezig&&!still()){
+      bezig=true;var f=document.getElementById('overfoto');
+      var fly=maakFly(f.currentSrc||f.src);Object.assign(fly.style,full());
+      fly.animate([{opacity:0},{opacity:1}],{duration:200,fill:'forwards'});
+      krimp(fly);
+    }
+    vorige=nu;
   });
 })();
 </script>
