@@ -731,6 +731,8 @@ html,body{overflow-x:clip}
 .calnav:disabled{opacity:.25;cursor:default}
 .bookpaper .calnav{border-color:var(--paper-line)}
 .bookpaper .calhead b{color:var(--paper-ink)}
+body[data-pg="prijzen"] .cta-end,body[data-pg="boeken"] .cta-end{display:none}
+body[data-pg="prijzen"] .foot .big,body[data-pg="boeken"] .foot .big{margin-top:0}
 /* salon video */
 .salongrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:80px;align-items:center}
 @media (max-width:900px){.salongrid{grid-template-columns:1fr;gap:44px}}
@@ -1291,7 +1293,7 @@ setInterval(()=>{if(document.visibilityState==="visible")loadFree()},120000);
     var el=document.getElementById(id);
     var box=el&&el.closest('[data-page]');
     var pg=box?box.dataset.page:'home';
-    document.querySelectorAll('[data-page]').forEach(function(d){d.hidden=d.dataset.page!==pg});
+    document.querySelectorAll('[data-page]').forEach(function(d){d.hidden=d.dataset.page!==pg});document.body.dataset.pg=pg;
     document.querySelectorAll('[data-nav]').forEach(function(a){a.classList.toggle('on',a.dataset.nav===pg)});
     document.querySelectorAll('[data-page="'+pg+'"] .reveal').forEach(function(r){r.classList.add('in')});
     var bovenaan=!el||id==='top'||(box&&box.firstElementChild&&box.querySelector('section')===el);
