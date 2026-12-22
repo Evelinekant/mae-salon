@@ -7,6 +7,7 @@
 --      { date: '2027-01-12', from: '09:00', to: '17:00', max: 2 }   (max leeg = geen maximum)
 --  * Elke behandeling heeft een duur (zie mae_duur). Klanten kunnen elk kwartier beginnen,
 --    zolang de behandeling binnen de open tijd past en niet botst met een afspraak of aanvraag.
+--    Tussen twee klanten zit altijd minimaal 30 minuten (opruimen; er is geen wachtkamer).
 --  * Staat het maximum aantal klanten voor die dag vol, dan is de hele dag dicht.
 --  * Bezoekers van de website mogen ALLEEN:
 --      1. de open dagen zien met de bezette tijdvakken (geen namen);
@@ -98,7 +99,7 @@ begin
      or v_start < public.mae_min(v_dag.van)
      or v_start + v_duur > public.mae_min(v_dag.tot)
      or exists (select 1 from jsonb_array_elements(v_dag.bezet) b
-                where v_start < (b->>1)::int and (b->>0)::int < v_start + v_duur)
+                where v_start < (b->>1)::int + 30 and (b->>0)::int < v_start + v_duur + 30)
   then raise exception 'bezet'; end if;
 
   -- tegen spam: max. 2 open aanvragen per telefoonnummer en 40 in totaal

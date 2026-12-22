@@ -1071,6 +1071,7 @@ const COMBI=[
 const X1=5,X2=7.5;
 /* duur per behandeling in minuten (gelijk aan de app en supabase/online-boeken.sql) */
 const DUUR={"wb-verven":15,"wb-hars":20,"wb-ep":20,"wp-verven":15,"lash":45,"lash-v":60,"lip":10,"kin":10,"wangen":10,"hals":10};
+const PAUZE=30; /* minuten tussen twee klanten (opruimen, niemand hoeft te wachten) */
 const duur=ids=>ids.reduce((a,i)=>a+(DUUR[i]||0),0);
 const hm=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
 const mins=t=>{const[a,b]=t.split(":").map(Number);return a*60+b};
@@ -1118,7 +1119,7 @@ const saveMine=()=>{try{mine?localStorage.setItem(LSK,JSON.stringify(mine)):loca
 function freeSlots(ds,ids){
   const g=FREE&&FREE[ds];if(!g||g.vol)return [];
   const d=duur(ids||cart)||15,a=mins(g.van),z=mins(g.tot),out=[];
-  for(let m=Math.ceil(a/15)*15;m+d<=z;m+=15){if(!g.bezet.some(([b,e])=>m<e&&b<m+d))out.push(hm(m))}
+  for(let m=Math.ceil(a/15)*15;m+d<=z;m+=15){if(!g.bezet.some(([b,e])=>m<e+PAUZE&&b<m+d+PAUZE))out.push(hm(m))}
   return out}
 function firstFree(){for(const d of days()){const f=freeSlots(d);if(f.length)return{date:d,time:f[0]}}return null}
 async function loadFree(){
