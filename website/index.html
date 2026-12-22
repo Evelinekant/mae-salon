@@ -1072,7 +1072,7 @@ const DUUR={"wb-verven":15,"wb-hars":20,"wb-ep":20,"wp-verven":15,"lash":45,"las
 const duur=ids=>ids.reduce((a,i)=>a+(DUUR[i]||0),0);
 const hm=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
 const mins=t=>{const[a,b]=t.split(":").map(Number);return a*60+b};
-const DAYS=28;let calMonth=null;const fMonY=new Intl.DateTimeFormat("nl-NL",{month:"long",year:"numeric"});
+const DAYS=186;let calMonth=null;const fMonY=new Intl.DateTimeFormat("nl-NL",{month:"long",year:"numeric"});
 const eur=n=>"€"+(Number.isInteger(n)?n:n.toFixed(2).replace(".",","));
 function calc(ids){
   const s=new Set(ids),lines=[];

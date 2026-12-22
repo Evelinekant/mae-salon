@@ -276,6 +276,7 @@ body.priv .meter i{display:none}
 .tjs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
 .tjb{border:1px solid var(--line);border-radius:10px;padding:9px 0;font-size:13.5px;font-variant-numeric:tabular-nums;background:var(--bg);text-align:center}
 .tjb[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.tjmonth{position:sticky;top:0;z-index:1;background:var(--bg);padding:14px 2px 6px;font-weight:600;font-size:15px}
 .tjn{margin-left:auto;font-size:12.5px;color:var(--muted)}
 .tjtog{border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13px;background:var(--bg);min-width:68px}
 .tjtog[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
@@ -1012,7 +1013,7 @@ const duurVan=items=>{const m=(items||[]).reduce((a,i)=>a+(DUUR[i]||0),0);return
 const TOPT=(()=>{const o=[];for(let m=7*60;m<=22*60;m+=15)o.push(String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0"));return o})();
 const dayCount=d=>AV.filter(x=>x.status==="nieuw"&&x.date===d).length+A.filter(x=>x.date===d).length;
 const WSLOTS=["09:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00","17:00","18:00","19:00","20:00"];
-const WDAYS=35;
+const WDAYS=186;
 const isoD=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const fLong=new Intl.DateTimeFormat("nl-NL",{weekday:"long",day:"numeric",month:"long"});
 function wDays(){const out=[],t=new Date();t.setHours(0,0,0,0);for(let i=1;i<=WDAYS;i++){const d=new Date(t);d.setDate(t.getDate()+i);out.push(isoD(d))}return out}
@@ -1040,8 +1041,9 @@ function openTijden(){
     const ds=wDays();
     openSheet(`<div class="sh"><h3 id="sheetTitle">Dagen open zetten</h3>${xBtn}</div>
       <p class="note" style="margin-top:-8px">Zet een dag open en kies van hoe laat tot hoe laat. Klanten kunnen dan elk kwartier beginnen, zolang hun behandeling past en niet botst met een andere afspraak. Vul bij <b>Max.</b> in hoeveel klanten je die dag wilt. Leeg = geen maximum.</p>
-      <div class="tj">${ds.map(d=>{const dt=pd(d),g=DG[d],n=dayCount(d);
-        return `<div class="tjrow${dt.getDay()===1?" wk":""}" data-day="${d}"><div class="tjd"><b>${cap(fDow.format(dt))} ${dt.getDate()} ${fM.format(dt)}</b>
+      <div class="tj">${ds.map((d,ix)=>{const dt=pd(d),g=DG[d],n=dayCount(d);
+        const mh=(ix===0||d.slice(0,7)!==ds[ix-1].slice(0,7))?`<div class="tjmonth">${cap(new Intl.DateTimeFormat("nl-NL",{month:"long",year:"numeric"}).format(dt))}</div>`:"";
+        return mh+`<div class="tjrow${dt.getDay()===1?" wk":""}" data-day="${d}"><div class="tjd"><b>${cap(fDow.format(dt))} ${dt.getDate()} ${fM.format(dt)}</b>
           <span class="tjn">${[n?n+(n===1?" klant":" klanten"):"",g&&g.max?"max "+g.max:""].filter(Boolean).join(" · ")}</span>
           <button class="tjtog" data-tog="${d}" aria-pressed="${!!g}">${g?"Open":"Dicht"}</button></div>
           ${g?`<div class="tjopen"><label>Van ${sel("from",g.from)}</label><label>Tot ${sel("to",g.to)}</label><label>Max. <input data-k="max" type="number" inputmode="numeric" min="1" max="12" placeholder="geen" value="${g.max||""}"></label></div>`:""}</div>`}).join("")}</div>

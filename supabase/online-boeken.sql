@@ -33,7 +33,7 @@ as $$
   select case when p ~ '^\d{2}:\d{2}$' then split_part(p, ':', 1)::int * 60 + split_part(p, ':', 2)::int end;
 $$;
 
--- 1. Agenda: open dagen (vanaf morgen, max. 60 dagen vooruit) met bezette tijdvakken en of de dag vol is.
+-- 1. Agenda: open dagen (vanaf morgen, max. 6 maanden vooruit) met bezette tijdvakken en of de dag vol is.
 create or replace function public.mae_agenda()
 returns table(datum text, van text, tot text, bezet jsonb, vol boolean)
 language sql
@@ -47,7 +47,7 @@ as $$
     from public.docs s
     where s.collection = 'dagen'
       and (s.data->>'date') >  to_char((now() at time zone 'Europe/Amsterdam')::date, 'YYYY-MM-DD')
-      and (s.data->>'date') <= to_char((now() at time zone 'Europe/Amsterdam')::date + 60, 'YYYY-MM-DD')
+      and (s.data->>'date') <= to_char((now() at time zone 'Europe/Amsterdam')::date + 186, 'YYYY-MM-DD')
       and public.mae_min(s.data->>'from') < public.mae_min(s.data->>'to')
   ),
   bz as (
