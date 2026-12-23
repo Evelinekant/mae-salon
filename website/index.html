@@ -873,15 +873,10 @@ body[data-pg="prijzen"] .foot .big,body[data-pg="boeken"] .foot .big{margin-top:
   <div class="reveal">
     <span class="eyebrow">Cadeaubon</span>
     <h2 class="h2">Geef een <em>moment</em> cadeau</h2>
-    <p class="lede" style="margin-top:22px">Ken je iemand die wel een momentje voor zichzelf verdient? Met een cadeaubon van MAE Beauté geef je een behandeling naar keuze cadeau.</p>
-    <div class="gift-amounts" role="group" aria-label="Kies een waarde">
-      <button type="button" class="qchip" data-gift="15" aria-pressed="false">€15</button>
-      <button type="button" class="qchip" data-gift="25" aria-pressed="true">€25</button>
-      <button type="button" class="qchip" data-gift="50" aria-pressed="false">€50</button>
-      <button type="button" class="qchip" data-gift="anders" aria-pressed="false">Andere waarde</button>
-    </div>
-    <a class="btn" id="giftbtn" href="#" target="_blank" rel="noopener"><span class="ib"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5 5.3 16A8 8 0 1 1 8 18.7z"/><path d="M9 10.5h6M9 13.5h4"/></svg></span>Bestel via WhatsApp</a>
-    <p class="gift-note">Je betaalt contant of met een betaalverzoek. Ik maak de cadeaubon voor je klaar, zodat je hem kunt ophalen.</p>
+    <p class="lede" style="margin-top:22px">Ken je iemand die wel een momentje voor zichzelf verdient? Geef een cadeaubon van MAE Beauté. Je kiest zelf een bedrag of een specifieke behandeling.</p>
+    
+    <a class="btn" id="giftbtn" style="margin-top:28px" href="#" target="_blank" rel="noopener"><span class="ib"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5 5.3 16A8 8 0 1 1 8 18.7z"/><path d="M9 10.5h6M9 13.5h4"/></svg></span>Bestel via WhatsApp</a>
+    <p class="gift-note">Je betaalt contant of met een betaalverzoek. Ik maak de cadeaubon voor je klaar en je haalt hem bij mij op. De bon is 2 jaar geldig.</p>
   </div>
 </div></section>
 
@@ -1367,15 +1362,8 @@ setInterval(()=>{if(document.visibilityState==="visible")loadFree()},120000);
 </script>
 <script>
 /* cadeaubon bestellen via WhatsApp */
-(function(){
-  var btn=document.getElementById('giftbtn');if(!btn)return;var keuze='25';
-  function zet(){
-    var t=keuze==='anders'?'Hoi Eveline! Ik wil graag een cadeaubon bestellen van €… Hij is voor: ':'Hoi Eveline! Ik wil graag een cadeaubon bestellen van €'+keuze+'. Hij is voor: ';
-    btn.href='https://wa.me/31630483145?text='+encodeURIComponent(t);
-  }
-  document.querySelectorAll('[data-gift]').forEach(function(b){b.onclick=function(){keuze=b.dataset.gift;document.querySelectorAll('[data-gift]').forEach(function(x){x.setAttribute('aria-pressed',x===b)});zet()}});
-  zet();
-})();
+(function(){var btn=document.getElementById('giftbtn');if(!btn)return;
+btn.href='https://wa.me/31630483145?text='+encodeURIComponent('Hoi Eveline! Ik wil graag een cadeaubon bestellen.\nBedrag of behandeling: \nHij is voor: ');})();
 </script>
 </body>
 </html>
