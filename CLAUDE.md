@@ -20,8 +20,17 @@ herinneringen (WhatsApp-tekst en agenda-melding via .ics), prijsopgaves voor kla
 - Prijzen: `PRICES` in index.html. Tot en met 31 december 2026 gelden de prijzen van 2026, vanaf 1 januari 2027 de nieuwe. De prijs hangt af van de datum van de afspraak (ook als die al in 2026 is ingepland); uitzonderingen past Eveline bij het afrekenen zelf aan.
 
 ## Online zetten
-Netlify is gekoppeld aan deze GitHub-repo. Een push naar `main` zet de app automatisch online, maar alleen als de app-bestanden in de hoofdmap veranderen (zie `ignore` in `netlify.toml`). Elke online-zetting kost 15 van de 300 gratis credits per maand: verzamel app-wijzigingen en push ze in één keer. Wijzigingen in `website/` en `supabase/` worden niet online gezet
-(geen build command, publish directory = hoofdmap, zie `netlify.toml`).
+Netlify is gekoppeld aan deze GitHub-repo. Een push naar `main` zet de app automatisch online, maar alleen als de app-bestanden in de hoofdmap veranderen (zie `ignore` in `netlify.toml`). Elke online-zetting kost 15 van de 300 gratis credits per maand: verzamel app-wijzigingen en push ze in één keer. Wijzigingen in `website/` en `supabase/` zetten de app niet online.
+
+De website (`website/`) staat op GitHub Pages op https://maebeaute.nl (gratis, geen credits):
+`.github/workflows/website.yml` zet hem online bij elke push die iets in `website/` verandert.
+Controleer na een push of de workflow gelukt is (GitHub > Actions). De oude Netlify-site `maebeaute` staat stil.
+
+## Pushmeldingen
+Nieuwe aanvraag via de website -> trigger `mae_push_trg` op `docs` -> Supabase Edge Function `mae-push`
+(code in `supabase/functions/mae-push`, SQL in `supabase/pushmeldingen.sql`) -> melding op Eveline's telefoon.
+Aanmeldingen van toestellen staan in collectie `push`. De sleutels staan in tabel `mae_push_state` (alleen server).
+`sw.js` in de hoofdmap toont de melding.
 
 ## Werkwijze
 - Verander alleen wat gevraagd wordt; laat bestaande functies werken.
