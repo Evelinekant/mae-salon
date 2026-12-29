@@ -32,6 +32,10 @@ Nieuwe aanvraag via de website -> trigger `mae_push_trg` op `docs` -> Supabase E
 Aanmeldingen van toestellen staan in collectie `push`. De sleutels staan in tabel `mae_push_state` (alleen server).
 `sw.js` in de hoofdmap toont de melding.
 
+## Apple Agenda
+Edge Function `mae-agenda` (code in `supabase/functions/mae-agenda`) geeft een .ics-agenda met goedgekeurde afspraken.
+Het geheime adres (token in `mae_push_state`, id `agenda`) haalt de app op via de knop "Koppelen" (alleen ingelogd).
+
 ## Werkwijze
 - Verander alleen wat gevraagd wordt; laat bestaande functies werken.
 - Controleer na een wijziging of het script geen syntaxfouten heeft.

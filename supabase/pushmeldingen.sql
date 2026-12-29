@@ -28,3 +28,5 @@ for each row execute function public.mae_push_notify();
 -- 3. De pushfunctie (server) mag bij zijn eigen tabel en de aanvragen/aanmeldingen lezen.
 grant select, insert, update on public.mae_push_state to service_role;
 grant select, delete on public.docs to service_role;
+-- 4. Agenda-abonnement (functie mae-agenda) mag controleren of iemand toegang heeft.
+grant select on public.toegang to service_role;

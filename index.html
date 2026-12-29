@@ -679,6 +679,7 @@ function bind(){
   document.querySelectorAll(".mbar").forEach(g=>g.onclick=()=>{document.querySelectorAll(".mbar").forEach(x=>x.classList.toggle("sel",x===g));const d=document.getElementById("ovdet");if(d&&OVD){d.innerHTML=OVD(g.dataset.m);d.querySelectorAll("[data-tx]").forEach(b=>b.onclick=()=>openTx(T.find(t=>t.id===b.dataset.tx)))}});
   const ot=document.getElementById("openTijden");if(ot)ot.onclick=()=>openTijden();
   const po=document.getElementById("pushOn");if(po)po.onclick=()=>pushAan(po);
+  const co=document.getElementById("calOn");if(co)co.onclick=()=>calKoppel(co);
   document.querySelectorAll("[data-avok]").forEach(b=>b.onclick=()=>openAanvraag(b.dataset.avok,"ok"));
   document.querySelectorAll("[data-avno]").forEach(b=>b.onclick=()=>openAanvraag(b.dataset.avno,"no"));
   const aa=document.getElementById("addAppt");if(aa)aa.onclick=()=>openAppt();
@@ -1127,6 +1128,30 @@ async function pushAan(btn){
     toast("Meldingen staan aan. Je krijgt nu een testmelding.");render();
   }catch(e){toast("Meldingen aanzetten lukte niet. Probeer het straks opnieuw.");btn&&(btn.disabled=false,btn.textContent="Meldingen aanzetten")}
 }
+
+/* ---------- afspraken automatisch in Apple Agenda (agenda-abonnement) ---------- */
+function calBox(){
+  if(LS("mae-cal")==="1")return "";
+  return `<div class="pushbox"><span>📅 Zet je afspraken automatisch in je Apple Agenda.</span><button class="mini dark" id="calOn">Koppelen</button></div>`;
+}
+async function calKoppel(btn){
+  try{
+    btn&&(btn.disabled=true,btn.textContent="Even wachten…");
+    await ensureToken();
+    const r=await fetch(CFG_URL+"/functions/v1/mae-agenda?link=1",{headers:{Authorization:"Bearer "+SB.token}});
+    const j=await r.json();if(!j.webcal)throw 0;
+    LS("mae-cal","1");
+    openSheet(`<h2>Apple Agenda koppelen</h2>
+      <p class="note">Tik op de knop. Je iPhone vraagt dan of je je wilt abonneren: tik op <b>Abonneer</b> en daarna op <b>Voeg toe</b>.</p>
+      <div class="actions" style="margin:14px 0"><a class="btn" href="${esc(j.webcal)}">Open in Apple Agenda</a></div>
+      <p class="note">Werkt de knop niet? Kopieer dan dit adres en ga naar <b>Instellingen › Agenda › Accounts › Voeg account toe › Andere › Voeg agenda-abonnement toe</b>.</p>
+      <div class="actions" style="margin:10px 0"><button class="btn ghost" id="calCopy">Kopieer adres</button></div>
+      <p class="note">Alleen goedgekeurde afspraken komen in je agenda. Apple ververst de agenda zelf, meestal binnen een kwartier tot een uur. Deel dit adres met niemand: iedereen met het adres kan je afspraken zien.</p>
+      <div class="actions" style="margin-top:14px"><button class="btn ghost" id="calDone">Klaar</button></div>`);
+    document.getElementById("calCopy").onclick=async()=>{try{await navigator.clipboard.writeText(j.https);toast("Adres gekopieerd")}catch(e){toast("Kopiëren lukte niet")}};
+    document.getElementById("calDone").onclick=()=>{closeSheet();render()};
+  }catch(e){toast("Koppelen lukte niet. Probeer het straks opnieuw.");btn&&(btn.disabled=false,btn.textContent="Koppelen")}
+}
 function vOnline(){
   const srt=(a,b)=>((a.date||"")+(a.time||"")).localeCompare((b.date||"")+(b.time||""));
   const nw=AV.filter(a=>a.status==="nieuw").sort(srt);
@@ -1135,7 +1160,7 @@ function vOnline(){
     <div style="min-width:0;display:grid;gap:2px"><strong>${esc(a.name)}</strong><span class="note">${esc(a.time)}–${hm(mn(a.time)+duurVan(a.items))} · ${esc(itemsDesc(a.items))}${pr?" · "+eur(pr):""}</span>${klantChip(a.name)}${(()=>{const h=hoursTo(a.date,a.time);return h<0?'<span class="pchip urg">Tijd is al voorbij · wijs af</span>':h<36?`<span class="pchip urg">Al over ${h<1?"minder dan een uur":Math.round(h)+" uur"} · reageer snel</span>`:""})()}${a.note?`<span class="note" style="font-style:italic">“${esc(a.note)}”</span>`:""}</div>
     <div class="actions" style="justify-content:flex-end"><button class="mini" data-avno="${a.id}">Afwijzen</button><button class="mini dark" data-avok="${a.id}">Goedkeuren</button></div></div>`};
   return `<div class="card${nw.length?" newreq":""}"><div class="hd"><h2>Online agenda${nw.length?` <span class="chip no" style="vertical-align:2px">${nw.length} nieuw</span>`:""}</h2><button class="mini dark" id="openTijden">Mijn werktijden</button></div>
-    ${pushBox()}
+    ${pushBox()}${calBox()}
     ${nw.length?nw.map(row).join(""):`<p class="note">${free?`Er ${free===1?"staat 1 dag":"staan "+free+" dagen"} open op je website. Aanvragen verschijnen hier.`:`Er staan nog geen tijden open op je website. Tik op <b>Mijn werktijden</b>.`}</p>`}
   </div>`;
 }
