@@ -1059,9 +1059,9 @@ function slotBusy(d,t){
 const mn=t=>+String(t).slice(0,2)*60+ +String(t).slice(3,5);
 const hm=x=>String(Math.floor(x/60)).padStart(2,"0")+":"+String(x%60).padStart(2,"0");
 const PZ=30;
-const MINVOPT=[["12","12 uur van tevoren"],["24","24 uur van tevoren"],["48","48 uur van tevoren"],["d18","de dag ervoor tot 18:00"]];
+const MINVOPT=[["12","12 uur van tevoren"],["24","24 uur van tevoren"],["48","48 uur van tevoren"],["d18","de dag ervoor tot 18:00"],["d22","de dag ervoor tot 22:00"]];
 function earliestOk(d,t){const st=pd(d);st.setHours(+t.slice(0,2),+t.slice(3,5));const now=new Date();
-  if(MINV==="d18"){const lim=pd(d);lim.setDate(lim.getDate()-1);lim.setHours(18,0);return now<=lim}
+  if(/^d\d+$/.test(MINV)){const lim=pd(d);lim.setDate(lim.getDate()-1);lim.setHours(+MINV.slice(1),0);return now<=lim}
   return st-now>=(+MINV)*3600e3}
 function hoursTo(d,t){const st=pd(d);st.setHours(+t.slice(0,2),+t.slice(3,5));return (st-new Date())/3600e3}
 const blkOf=g=>g?(g.blocks&&g.blocks.length?g.blocks:[{from:g.from,to:g.to}]):[];
@@ -1234,7 +1234,7 @@ function openAanvraag(id,mode){
   const first=String(a.name||"").trim().split(/\s+/)[0]||"";
   const when=fLong.format(pd(a.date))+" om "+a.time,desc=itemsDesc(a.items);
   let adres=LS("mae-adres")||"";
-  const okText=()=>[`Hoi ${first}!`,"",`Je afspraak bij MAE Beauté staat vast 😊`,"",`📅 ${cap(when)}`,`✨ ${desc}`,...(adres?[`📍 ${adres}`]:[]),"","Lukt het toch niet? Laat het me dan uiterlijk 24 uur van tevoren weten, dan is afzeggen gratis. Bij later afzeggen reken ik 50% en als je niet komt de volledige prijs.","","Lieve groetjes,","Eveline"].join("\n");
+  const okText=()=>[`Hoi ${first}!`,"",`Je afspraak bij MAE Beauté is gemaakt 😊`,"",`📅 ${cap(when)}`,`✨ ${desc}`,...(adres?[`📍 ${adres}`]:[]),"","Lukt het toch niet? App het me even.","","Lieve groetjes,","Eveline"].join("\n");
   const noText=()=>[`Hoi ${first},`,"",`Bedankt voor je aanvraag voor ${when}. Helaas lukt dat moment niet.`,"","Kies gerust een ander moment op de website, of stuur me een berichtje.","","Lieve groetjes,","Eveline"].join("\n");
   let text=mode==="ok"?okText():noText();
   const num=waNum(a.phone);

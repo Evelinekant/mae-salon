@@ -39,7 +39,7 @@ $$;
 
 -- 1. Agenda: open dagen (max. 6 maanden vooruit) met tijdblokken, bezette tijdvakken en of de dag vol is.
 --    'vanaf' = vroegste starttijd (minuten) die nog mag, volgens de instelling 'hoe ver van tevoren'
---    (collectie 'instellingen', id 'boeken', veld minv: '12', '24', '48' of 'd18' = de dag ervoor tot 18:00).
+--    (collectie 'instellingen', id 'boeken', veld minv: '12', '24', '48', 'd18' of 'd22' = de dag ervoor tot 18:00 / 22:00).
 drop function if exists public.mae_agenda();
 create or replace function public.mae_agenda()
 returns table(datum text, van text, tot text, blokken jsonb, bezet jsonb, vol boolean, vanaf int)
@@ -53,7 +53,7 @@ as $$
            coalesce((select i.data->>'minv' from public.docs i where i.collection = 'instellingen' and i.id = 'boeken'), '24') as minv
   ),
   grens as (
-    select case when nu.minv = 'd18' then null
+    select case when nu.minv ~ '^d\d{1,2}$' then null
                 else nu.t + make_interval(hours => case when nu.minv ~ '^\d{1,3}$' then nu.minv::int else 24 end) end as g,
            nu.minv, nu.t
     from nu
@@ -76,8 +76,8 @@ as $$
   dv as (
     select dg.*,
            case
-             when gr.minv = 'd18' then
-               case when gr.t <= ((dg.datum)::date - 1 + time '18:00') then 0 end
+             when gr.minv ~ '^d\d{1,2}$' then
+               case when gr.t <= ((dg.datum)::date - 1 + make_time(substr(gr.minv, 2)::int, 0, 0)) then 0 end
              when (dg.datum)::date > gr.g::date then 0
              when (dg.datum)::date = gr.g::date then
                ((extract(hour from gr.g)::int * 60 + extract(minute from gr.g)::int + 14) / 15) * 15

@@ -2,6 +2,7 @@
 // Wordt aangeroepen door een database-trigger (nieuwe rij in docs, collectie 'aanvragen').
 // ?key=1  -> geeft de publieke sleutel (voor 'Meldingen aanzetten' in de app)
 // ?test=1 -> stuurt een testmelding, alleen naar een toestel dat zich al heeft aangemeld
+// ?backup=1 -> maandelijkse back-up-herinnering (alleen met het geheime cron-token, via pg_cron)
 // De sleutels worden de eerste keer zelf gemaakt en staan in tabel mae_push_state (alleen voor de server leesbaar).
 import webpush from "npm:web-push@3.6.7";
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -35,7 +36,12 @@ Deno.serve(async (req) => {
     let doelen = (subs || []).filter((s) => s.data && s.data.sub && s.data.sub.endpoint);
     const berichten: { title: string; body: string; tag?: string }[] = [];
 
-    if (url.searchParams.get("test")) {
+    if (url.searchParams.get("backup")) {
+      const body = await req.json().catch(() => ({}));
+      const { data: c } = await sb.from("mae_push_state").select("data").eq("id", "cron").maybeSingle();
+      if (!c || !body.token || body.token !== c.data.token) return json({ error: "nee" }, 403);
+      berichten.push({ title: "Back-up maken 💾", body: "Het is de 1e van de maand. Open de MAE-app en tik op Download back-up.", tag: "backup" });
+    } else if (url.searchParams.get("test")) {
       const body = await req.json().catch(() => ({}));
       doelen = doelen.filter((s) => s.data.sub.endpoint === body.endpoint);
       if (!doelen.length) return json({ error: "onbekend toestel" }, 403);

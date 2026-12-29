@@ -1180,7 +1180,7 @@ function renderLive(){
   const sc=document.getElementById("slotcard"),nl=document.querySelector("#navlive span:last-child");
   if(!FREE){sc.innerHTML=loadErr?"":`<div class="ico">…</div><div><span class="k"><span class="pulse"></span>Agenda</span><strong>Vrije plekken laden…</strong></div>`;nl.textContent="Agenda";return}
   const f=firstFree();const week=days().slice(0,7).filter(d=>freeSlots(d).length).length;
-  if(!f){sc.innerHTML=`<div class="ico">—</div><div><span class="k"><span class="pulse"></span>Agenda</span><strong>Even vol. Kijk snel weer.</strong></div>`;nl.textContent="Agenda";return}
+  if(!f){sc.innerHTML=`<div class="ico">—</div><div><span class="k"><span class="pulse"></span>Agenda</span><strong>Op dit moment geen plek vrij</strong><span style="font-size:13px;color:var(--muted)">Nieuwe tijden komen er snel bij.</span></div>`;nl.textContent="Agenda";return}
   const dt=parse(f.date);
   sc.innerHTML=`<div class="ico"><span><small>${fMon.format(dt)}</small>${dt.getDate()}</span></div>
     <div><span class="k"><span class="pulse"></span>Eerstvolgende plek</span><strong>${cap(fDowL.format(dt))} · <span class="mono">${f.time}</span></strong><span style="font-size:13px;color:var(--muted)">${week} ${week===1?"dag":"dagen"} vrij deze week</span></div>
