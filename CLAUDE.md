@@ -11,7 +11,8 @@ herinneringen (WhatsApp-tekst en agenda-melding via .ics), prijsopgaves voor kla
 - Alles staat in één bestand: `index.html` (HTML, CSS en JavaScript, geen build-stap, geen frameworks).
 - Iconen: `icon-180.png` (iPhone), `icon-192.png`, `icon-512.png`; app-instellingen in `manifest.webmanifest`.
 - Database: Supabase, één tabel `public.docs (collection, id, data jsonb)`. Collecties: `tx` (behandelingen/uitgaven,
-  kind `in`/`out`/`noshow`), `klanten`, `afspraken`, `bonnen`. In `index.html` zit een klein laagje (`makeDb()`)
+  kind `in`/`out`/`noshow`), `klanten`, `afspraken`, `bonnen`, `aanvragen` (van de website), `dagen` (open dagen met
+  tijdblokken) en `instellingen` (`rooster` = vaste weekdagen, `boeken` = hoe ver van tevoren, `minv`). In `index.html` zit een klein laagje (`makeDb()`)
   dat de database aanspreekt via de Supabase REST-API.
 - Inloggen via Supabase Auth (e-mail + wachtwoord). Alleen e-mailadressen in tabel `public.toegang` mogen data zien (RLS).
 - De Supabase-URL en de **publishable** key staan bovenin `index.html` (CFG_URL / CFG_KEY). Die mogen openbaar zijn.
