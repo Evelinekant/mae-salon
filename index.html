@@ -291,6 +291,7 @@ input,select,textarea{font-size:16px}
 </style>
 <style>
 /* werktijden, dagplanning, labels */
+.pushbox{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 12px;margin:2px 0 10px;border-radius:12px;background:rgba(201,169,122,.14);font-size:13.5px}.pushbox .mini{white-space:nowrap}.pushnote{margin:2px 0 10px}
 .blkwrap{grid-column:1/-1;display:grid;gap:6px;margin-top:6px}.blkrow{grid-template-columns:1fr 1fr 34px!important;align-items:end}
 .blkx{width:34px;height:40px;border:1px solid var(--line);border-radius:10px;background:transparent;font-size:18px;color:inherit;cursor:pointer}
 .blkadd{justify-self:start;font-size:14px}.maxl{display:flex;gap:8px;align-items:center;font-size:13px}.maxl input{width:80px}
@@ -677,6 +678,7 @@ function bind(){
   {const cb=document.querySelector(".chartbox");if(cb){const sel=cb.querySelector(".mbar.sel");cb.scrollLeft=sel?Math.max(0,sel.getBoundingClientRect().left-cb.getBoundingClientRect().left-cb.clientWidth/2):cb.scrollWidth}}
   document.querySelectorAll(".mbar").forEach(g=>g.onclick=()=>{document.querySelectorAll(".mbar").forEach(x=>x.classList.toggle("sel",x===g));const d=document.getElementById("ovdet");if(d&&OVD){d.innerHTML=OVD(g.dataset.m);d.querySelectorAll("[data-tx]").forEach(b=>b.onclick=()=>openTx(T.find(t=>t.id===b.dataset.tx)))}});
   const ot=document.getElementById("openTijden");if(ot)ot.onclick=()=>openTijden();
+  const po=document.getElementById("pushOn");if(po)po.onclick=()=>pushAan(po);
   document.querySelectorAll("[data-avok]").forEach(b=>b.onclick=()=>openAanvraag(b.dataset.avok,"ok"));
   document.querySelectorAll("[data-avno]").forEach(b=>b.onclick=()=>openAanvraag(b.dataset.avno,"no"));
   const aa=document.getElementById("addAppt");if(aa)aa.onclick=()=>openAppt();
@@ -1095,6 +1097,36 @@ function rbInfo(){
 }
 const DOPEN={};
 function saveWR(){return db.collection("instellingen").doc("rooster").set({wr:WR}).catch(()=>toast("Opslaan mislukt. Controleer je internet."))}
+
+/* ---------- pushmeldingen bij een nieuwe aanvraag ---------- */
+const pushUrl=()=>CFG_URL+"/functions/v1/mae-push";
+const pushKan=()=>"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
+function pushBox(){
+  if(!pushKan()){
+    const ios=/iPhone|iPad/.test(navigator.userAgent),standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+    return ios&&!standalone?`<p class="note pushnote">🔔 Meldingen bij nieuwe aanvragen werken alleen als je de app opent vanaf je beginscherm.</p>`:"";
+  }
+  if(LS("mae-push")==="1"&&Notification.permission==="granted")return "";
+  if(Notification.permission==="denied")return `<p class="note pushnote">🔔 Meldingen staan uit. Zet ze aan via Instellingen › Meldingen › MAE op je telefoon.</p>`;
+  return `<div class="pushbox"><span>🔔 Krijg een melding op je telefoon bij elke nieuwe aanvraag.</span><button class="mini dark" id="pushOn">Meldingen aanzetten</button></div>`;
+}
+function b64uDec(s){const p="=".repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(b,c=>c.charCodeAt(0))}
+async function pushAan(btn){
+  try{
+    btn&&(btn.disabled=true,btn.textContent="Even wachten…");
+    const reg=await navigator.serviceWorker.register("sw.js");await navigator.serviceWorker.ready;
+    const perm=await Notification.requestPermission();
+    if(perm!=="granted"){toast("Zonder toestemming kan ik geen meldingen sturen.");render();return}
+    const {key}=await (await fetch(pushUrl()+"?key=1")).json();
+    let sub=await reg.pushManager.getSubscription();
+    if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64uDec(key)});
+    const j=sub.toJSON(),id="p"+Array.from(new TextEncoder().encode(j.endpoint)).reduce((h,c)=>(h*31+c)>>>0,7).toString(36);
+    await db.collection("push").doc(id).set({sub:j,device:navigator.userAgent.slice(0,90),created:new Date().toISOString()});
+    LS("mae-push","1");
+    await fetch(pushUrl()+"?test=1",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({endpoint:j.endpoint})});
+    toast("Meldingen staan aan. Je krijgt nu een testmelding.");render();
+  }catch(e){toast("Meldingen aanzetten lukte niet. Probeer het straks opnieuw.");btn&&(btn.disabled=false,btn.textContent="Meldingen aanzetten")}
+}
 function vOnline(){
   const srt=(a,b)=>((a.date||"")+(a.time||"")).localeCompare((b.date||"")+(b.time||""));
   const nw=AV.filter(a=>a.status==="nieuw").sort(srt);
@@ -1103,7 +1135,8 @@ function vOnline(){
     <div style="min-width:0;display:grid;gap:2px"><strong>${esc(a.name)}</strong><span class="note">${esc(a.time)}–${hm(mn(a.time)+duurVan(a.items))} · ${esc(itemsDesc(a.items))}${pr?" · "+eur(pr):""}</span>${klantChip(a.name)}${(()=>{const h=hoursTo(a.date,a.time);return h<0?'<span class="pchip urg">Tijd is al voorbij · wijs af</span>':h<36?`<span class="pchip urg">Al over ${h<1?"minder dan een uur":Math.round(h)+" uur"} · reageer snel</span>`:""})()}${a.note?`<span class="note" style="font-style:italic">“${esc(a.note)}”</span>`:""}</div>
     <div class="actions" style="justify-content:flex-end"><button class="mini" data-avno="${a.id}">Afwijzen</button><button class="mini dark" data-avok="${a.id}">Goedkeuren</button></div></div>`};
   return `<div class="card${nw.length?" newreq":""}"><div class="hd"><h2>Online agenda${nw.length?` <span class="chip no" style="vertical-align:2px">${nw.length} nieuw</span>`:""}</h2><button class="mini dark" id="openTijden">Mijn werktijden</button></div>
-    ${nw.length?nw.map(row).join(""):`<p class="note">${free?`Er ${free===1?"staat 1 dag":"staan "+free+" dagen"} open op je website. Aanvragen verschijnen hier.`:`Er staan nog geen tijden open op je website. Tik op <b>Tijden</b>.`}</p>`}
+    ${pushBox()}
+    ${nw.length?nw.map(row).join(""):`<p class="note">${free?`Er ${free===1?"staat 1 dag":"staan "+free+" dagen"} open op je website. Aanvragen verschijnen hier.`:`Er staan nog geen tijden open op je website. Tik op <b>Mijn werktijden</b>.`}</p>`}
   </div>`;
 }
 function openTijden(){
@@ -1411,6 +1444,7 @@ async function start(){
   try{await db.load()}catch(e){if(e.code==="login")return showLogin("Log opnieuw in.");toast("Kan je gegevens nu niet ophalen. Controleer je internet.")}
 }
 render();start();
+if(pushKan()&&LS("mae-push")==="1")navigator.serviceWorker.register("sw.js").catch(()=>{});
 
 (()=>{const b=document.getElementById("privBtn");if(!b)return;const set=()=>{b.setAttribute("aria-checked",PRIV?"true":"false");b.querySelector(".pl").textContent=PRIV?"Verborgen":"Bedragen";document.body.classList.toggle("priv",PRIV)};set();b.addEventListener("click",()=>{PRIV=!PRIV;try{localStorage.setItem("mae-priv",PRIV?"1":"0")}catch(e){}set();try{render()}catch(e){}})})();
 
