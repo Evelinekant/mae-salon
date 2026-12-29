@@ -342,6 +342,8 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 /* sticky cart bar */
 .cartbar{position:fixed;left:0;right:0;bottom:0;z-index:55;padding:12px max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:rgba(22,16,12,.9);backdrop-filter:blur(14px);border-top:1px solid var(--line-2);display:flex;align-items:center;gap:14px;justify-content:space-between;transform:translateY(110%);transition:transform .4s var(--ease)}
 .cartbar{visibility:hidden}.cartbar.show{transform:none;visibility:visible}
+/* op de afspraak-pagina is de balk dubbel en verwarrend: daar verbergen */
+body[data-pg="boeken"] .cartbar.show{transform:translateY(110%);visibility:hidden}
 .cartbar b{font-family:var(--display);font-size:26px;font-weight:400}
 .cartbar span{font-size:13px;color:var(--muted)}
 .cartbar .btn{padding:12px 20px;font-size:11.5px}
