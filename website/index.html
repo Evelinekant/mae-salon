@@ -1062,7 +1062,7 @@ body[data-pg="prijzen"] .foot .big,body[data-pg="boeken"] .foot .big{margin-top:
 const API="https://veaoqkfdjkhqngllkfxw.supabase.co/rest/v1/rpc/";
 const KEY="sb_publishable_cqeNUocIj-nbV1km-DjkAA_xki2-vCO";
 /* Demo: buiten het echte webadres (bijv. als voorbeeld bij Claude) toont de agenda voorbeeldtijden en wordt er niets verstuurd. */
-const DEMO=!/(maebeaute|mae-beaute|netlify\.app)/.test(location.hostname);
+const DEMO=!/(maebeaute|mae-beaute|netlify\.app|github\.io)/.test(location.hostname);
 function demoSlots(){const out=[],t=new Date();t.setHours(0,0,0,0);for(let k=1;k<=DAYS;k++){const d=new Date(t);d.setDate(t.getDate()+k);const w=d.getDay();
   if(w===2||w===4)out.push({datum:iso(d),van:"17:30",tot:"21:00",bezet:k%3?[]:[[1110,1170]],vol:false});
   else if(w===6)out.push({datum:iso(d),van:"09:00",tot:"17:00",blokken:[[540,720],[780,1020]],bezet:[[600,660]],vol:k>20});
