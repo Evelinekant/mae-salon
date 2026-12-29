@@ -2,6 +2,8 @@
 [build]
   publish = "."
   command = ""
+  # Alleen opnieuw online zetten als er iets in website/ verandert (scheelt credits).
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- ."
 
 [[headers]]
   for = "/media/*"
