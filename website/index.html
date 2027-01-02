@@ -1185,7 +1185,7 @@ function renderLive(){
   sc.innerHTML=`<div class="ico"><span><small>${fMon.format(dt)}</small>${dt.getDate()}</span></div>
     <div><span class="k"><span class="pulse"></span>Eerstvolgende plek</span><strong>${cap(fDowL.format(dt))} · <span class="mono">${f.time}</span></strong><span style="font-size:13px;color:var(--muted)">${week} ${week===1?"dag":"dagen"} vrij deze week</span></div>
     <button class="mini" id="grab">Pak deze plek</button>`;
-  document.getElementById("grab").onclick=()=>{draft.date=f.date;draft.time=f.time;calMonth=null;renderBook();if(location.hash==="#boeken")document.getElementById("boeken").scrollIntoView({behavior:"smooth"});else location.hash="boeken"};
+  document.getElementById("grab").onclick=()=>{draft.date=f.date;draft.time=f.time;calMonth=null;renderBook();if(location.hash==="#boeken")document.getElementById("boeken").scrollIntoView({behavior:"smooth"});else if(window.gaNaar)gaNaar("boeken");else location.hash="boeken"};
   nl.textContent=`Vrij: ${fDow.format(dt)} ${f.time}`;
 }
 const hero=document.querySelector(".hero");
@@ -1336,11 +1336,26 @@ setInterval(()=>{if(document.visibilityState==="visible")loadFree()},120000);
     document.querySelectorAll('[data-nav]').forEach(function(a){a.classList.toggle('on',a.dataset.nav===pg)});
     document.querySelectorAll('[data-page="'+pg+'"] .reveal').forEach(function(r){r.classList.add('in')});
     var bovenaan=!el||id==='top'||(box&&box.firstElementChild&&box.querySelector('section')===el);
-    if(pg!==vorige||bovenaan){ if(bovenaan) window.scrollTo({top:0,behavior:'instant'}); else el.scrollIntoView({behavior:'instant'}); }
+    if(pg!==vorige||bovenaan){
+      /* direct springen (zonder vloeiend scrollen), ook op iPhone; daarna nog eens, voor als Safari de oude plek terugzet */
+      var h=document.documentElement;
+      h.style.scrollBehavior='auto';
+      var spring=function(){try{if(bovenaan)window.scrollTo({top:0,left:0,behavior:'instant'});else el.scrollIntoView({block:'start',behavior:'instant'})}catch(x){if(bovenaan)window.scrollTo(0,0);else el.scrollIntoView(true)}};
+      spring();requestAnimationFrame(spring);setTimeout(spring,80);setTimeout(function(){spring();h.style.scrollBehavior=''},200);
+    }
     else el.scrollIntoView({behavior:'smooth'});
     vorige=pg;
   }
   window.addEventListener('hashchange',route);
+  /* links binnen de site: zelf naar de pagina gaan, zonder dat de browser ergens halverwege gaat staan */
+  window.gaNaar=function(id){if(location.hash!=='#'+id)history.pushState(null,'','#'+id);route()};
+  document.addEventListener('click',function(e){
+    var a=e.target.closest&&e.target.closest('a[href^="#"]');
+    if(!a||e.defaultPrevented||e.metaKey||e.ctrlKey)return;
+    var id=decodeURIComponent(a.getAttribute('href').slice(1));
+    if(id&&!document.getElementById(id))return;
+    e.preventDefault();window.gaNaar(id||'top');
+  });
   route();
 })();
 </script>
